@@ -1,0 +1,11 @@
+# Files git should NOT track or push.
+
+# Installed packages: huge, and anyone can rebuild them with `npm install`.
+node_modules
+
+# Build output from `npm run build`: generated, so no need to keep it.
+dist
+
+# System and log junk.
+.DS_Store
+*.log

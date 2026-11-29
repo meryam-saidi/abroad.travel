@@ -1,0 +1,139 @@
+/*
+  VOICE   confiant, chaleureux, voyage de nuit
+  IDEA    une carte de vol vue depuis l'espace : la planète du logo devient le globe
+  PICTURE globe en points, trajets soulevés magenta → or, avion en tête
+  COLOUR  nuit indigo (fond), violet du cercle du logo, accent or de l'anneau
+  TYPE    Michroma (proche du lettrage « ABROAD ») + Outfit
+*/
+:root {
+  --night: #07062a;
+  --indigo: #2300a3;
+  --violet: #5e51f6;
+  --magenta: #c2379a;
+  --gold: #f0b82d;
+  --ink: #eef0ff;
+  --muted: #aab0e0;
+  --display: 'Michroma', 'Eurostile', system-ui, sans-serif;
+  --body: 'Outfit', system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; min-width: 0; }
+html, body { margin: 0; }
+body {
+  background:
+    radial-gradient(1px 1px at 12% 18%, #fff8 50%, transparent 51%),
+    radial-gradient(1px 1px at 72% 12%, #fff6 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 88% 64%, #fff7 50%, transparent 51%),
+    radial-gradient(1px 1px at 32% 82%, #fff5 50%, transparent 51%),
+    radial-gradient(1px 1px at 52% 40%, #fff4 50%, transparent 51%),
+    radial-gradient(ellipse at 70% 30%, #1b1470 0%, var(--night) 60%);
+  background-attachment: fixed;
+  color: var(--ink);
+  font: 17px/1.55 var(--body);
+  overflow-x: clip;
+}
+
+/* ---------- Navigation ---------- */
+.nav {
+  position: fixed; inset: 0 0 auto 0; z-index: 10;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 14px max(4vw, 16px);
+  background: linear-gradient(#07062ae0, #07062a00);
+}
+.brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
+.brand img { border-radius: 50%; }
+.brand span { font: 15px var(--display); letter-spacing: .04em; }
+.brand em { font: 500 13px var(--body); font-style: normal; letter-spacing: .3em; color: #d8a6d2; margin-left: 4px; }
+
+.btn {
+  display: inline-block; padding: 14px 26px; border-radius: 999px;
+  background: linear-gradient(90deg, var(--magenta), var(--gold));
+  color: #1a0b3a; font-weight: 700; text-decoration: none;
+  box-shadow: 0 8px 30px #c2379a55;
+  transition: transform .2s;
+}
+.btn:hover { transform: translateY(-2px); }
+.btn:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.btn-sm { padding: 10px 18px; font-size: 15px; }
+
+/* ---------- Scène épinglée ---------- */
+.stage { position: relative; height: 100vh; height: 100svh; overflow: hidden; }
+.globe { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+.intro {
+  position: absolute; left: 50%; bottom: 9vh; transform: translateX(-50%);
+  width: min(760px, 90vw); text-align: center;
+}
+.kicker { margin: 0 0 10px; color: var(--gold); font-weight: 500; }
+.intro h1 {
+  margin: 0; font: 400 clamp(26px, 4vw, 46px)/1.15 var(--display);
+  text-wrap: balance; text-shadow: 0 4px 30px #07062a;
+}
+.lede { color: var(--muted); margin: 14px 0 0; }
+.hint {
+  display: block; width: 24px; height: 38px; margin: 18px auto 0;
+  border: 2px solid #ffffff66; border-radius: 14px; position: relative;
+}
+.hint::after {
+  content: ''; position: absolute; left: 50%; top: 7px; width: 4px; height: 8px;
+  margin-left: -2px; border-radius: 2px; background: var(--gold);
+  animation: wheel 1.6s infinite;
+}
+@keyframes wheel { to { transform: translateY(12px); opacity: 0; } }
+
+/* Rail de progression */
+.rail {
+  position: absolute; left: max(4vw, 16px); top: 50%; transform: translateY(-50%);
+  list-style: none; margin: 0; padding: 0; visibility: hidden; opacity: 0;
+  font-size: 13px; color: #ffffff55;
+}
+.rail li { padding: 6px 0 6px 18px; position: relative; transition: color .3s; }
+.rail li::before {
+  content: ''; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: #ffffff33; transition: background .3s, transform .3s;
+}
+.rail li.on { color: var(--ink); }
+.rail li.on::before { background: var(--gold); transform: scale(1.5); }
+
+/* Cartes de service */
+.cards { position: absolute; left: calc(max(4vw, 16px) + 170px); top: 50%; transform: translateY(-50%); width: min(400px, 34vw); }
+.card {
+  position: absolute; top: 50%; left: 0; right: 0; translate: 0 -50%;
+  visibility: hidden; opacity: 0;
+  padding: 28px; border-radius: 20px;
+  background: #120e4dcc; backdrop-filter: blur(10px);
+  border: 1px solid #5e51f655;
+  box-shadow: 0 20px 60px #00000066;
+}
+.card .where { margin: 0 0 8px; color: var(--gold); font-size: 14px; font-weight: 500; }
+.card h2 { margin: 0 0 10px; font: 400 clamp(22px, 2.4vw, 30px)/1.15 var(--display); }
+.card p:last-child { margin: 0; color: var(--muted); }
+
+.outro {
+  position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%);
+  width: min(600px, 90vw); text-align: center; visibility: hidden; opacity: 0;
+}
+.outro h2 { margin: 0 0 8px; font: 400 clamp(26px, 3.6vw, 42px)/1.1 var(--display); }
+.outro p { margin: 0 0 22px; color: var(--muted); }
+
+.contact { padding: 120px max(5vw, 16px); text-align: center; }
+.contact h2 { font: 400 clamp(24px, 3vw, 36px)/1.1 var(--display); margin: 0 0 12px; }
+.contact p { color: var(--muted); margin: 0 auto; max-width: 60ch; }
+
+/* ---------- Mobile : globe en haut, carte en bas ---------- */
+@media (max-width: 760px) {
+  .globe { height: 64%; top: 8%; }
+  .rail { display: none; }
+  .cards { left: 16px; right: 16px; width: auto; top: auto; bottom: 5vh; transform: none; height: 220px; }
+  .card { top: auto; bottom: 0; translate: none; padding: 22px; }
+  .intro { bottom: 6vh; }
+  .brand em { display: none; }
+}
+
+/* ---------- Mouvement réduit : tout est visible, rien n'est épinglé ---------- */
+.is-static .stage { height: auto; overflow: visible; padding-top: 70px; }
+.is-static .globe { position: relative; height: 60vh; }
+.is-static .intro, .is-static .outro { position: static; transform: none; margin: 30px auto; }
+.is-static .hint, .is-static .rail { display: none; }
+.is-static .cards { position: static; transform: none; width: auto; display: grid; gap: 16px; padding: 0 max(4vw, 16px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); height: auto; }
+.is-static .card, .is-static .outro { position: static; translate: none; visibility: visible; opacity: 1; }
