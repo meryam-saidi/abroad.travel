@@ -12,6 +12,8 @@ export const ORIGIN = { name: 'Haryana', coords: [76.08, 29.06] }
 // One entry = one "stop" in the scroll story.
 // The destinations are just examples to make the animation tell a story.
 //
+// `includes` is used by the Services section (the cards under the globe).
+//
 // Optional fields:
 // - fan:  several destinations at once (we draw one flight path per point)
 // - home: no flight at all, we zoom on Haryana instead
@@ -20,30 +22,35 @@ export const SERVICES = [
     id: 'tours',
     title: 'Tour packages',
     text: 'Ready-made and custom holidays: flights, hotels, transfers and sightseeing planned in one go.',
+    includes: ['Custom or ready-made itineraries', 'Hotels, transfers and sightseeing', 'Group and family packages'],
     dest: { name: 'Bali', coords: [115.19, -8.41] },
   },
   {
     id: 'study',
     title: 'Study visa',
     text: 'Help choosing a course, preparing your application and putting your student visa file together.',
+    includes: ['Course and university shortlist', 'Application and SOP guidance', 'Student visa file and interview prep'],
     dest: { name: 'Toronto', coords: [-79.38, 43.65] },
   },
   {
     id: 'tourist',
     title: 'Tourist visa',
     text: 'Document checklists, form filling and appointment booking for visitor visas.',
+    includes: ['Document checklist for your country', 'Form filling and review', 'Appointment booking'],
     dest: { name: 'Paris', coords: [2.35, 48.86] },
   },
   {
     id: 'immigration',
     title: 'Immigration help',
     text: 'Guidance on permanent residence and family pathways, step by step, with honest advice on your options.',
+    includes: ['Profile assessment of your options', 'PR and family pathway guidance', 'Document preparation, step by step'],
     dest: { name: 'Sydney', coords: [151.21, -33.87] },
   },
   {
     id: 'tickets',
     title: 'Air tickets',
     text: 'Domestic and international fares compared and booked for you, one-way or return.',
+    includes: ['Domestic and international fares', 'One-way, return and multi-city', 'Date changes and cancellations'],
     dest: { name: 'Worldwide', coords: [-0.13, 51.51] },
     // Air tickets = "we fly you anywhere", so we show several flights at once.
     fan: [
@@ -58,12 +65,14 @@ export const SERVICES = [
     id: 'forex',
     title: 'Money exchange',
     text: 'Foreign currency for your trip, so you land with cash in hand.',
+    includes: ['Major currencies', 'Cash for your first days abroad', 'Help with travel cards'],
     dest: { name: 'Dubai', coords: [55.27, 25.2] },
   },
   {
     id: 'passport',
     title: 'Passport services',
     text: 'New passports, renewals and corrections: we prepare the paperwork and book your appointment.',
+    includes: ['New passports and renewals', 'Name or address corrections', 'Appointment booking and paperwork'],
     // Passport work happens locally, so no flight: we zoom on home instead.
     dest: { name: 'Haryana', coords: [76.08, 29.06] },
     home: true,

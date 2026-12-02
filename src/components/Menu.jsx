@@ -10,6 +10,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { CONTACT, whatsappLink } from '../data/contact'
 
 // The menu links. `target` is the id of the section we scroll to.
 // For now they all point to sections of the home page; we'll switch to real pages later.
@@ -20,12 +21,7 @@ const LINKS = [
   { label: 'Contact', target: 'contact' },
 ]
 
-// Placeholder contact details until the client sends the real ones.
-const CONTACT = {
-  phone: '+91 00000 00000',
-  whatsapp: 'https://wa.me/910000000000',
-  address: 'Haryana, India',
-}
+// Contact details now live in data/contact.js, shared with the rest of the page.
 
 export default function Menu() {
   const [open, setOpen] = useState(false)
@@ -128,7 +124,7 @@ export default function Menu() {
         <div className="nav-actions">
           {/* Desktop: a full button. Mobile: hidden by the CSS, replaced by the icon below. */}
           <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
-          <a className="nav-icon" href={CONTACT.whatsapp} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">
+          <a className="nav-icon" href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">
             {/* A simple chat bubble icon */}
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
@@ -180,7 +176,7 @@ export default function Menu() {
 
         <div className="menu-contact">
           <p><span>Call</span>{CONTACT.phone}</p>
-          <p><span>WhatsApp</span><a href={CONTACT.whatsapp} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
+          <p><span>WhatsApp</span><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
           <p><span>Visit</span>{CONTACT.address}</p>
           <p className="note">Contact details are placeholders.</p>
         </div>
