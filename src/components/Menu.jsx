@@ -1,116 +1,195 @@
-// The top bar (logo + contact + burger) and the full-screen menu it opens.
+// The top bar (logo + contact) and the menu, styled as an airport DEPARTURES BOARD.
 //
-// The idea: we build ONE small GSAP timeline for the opening animation, once,
-// and keep it paused. Opening the menu = tl.play(), closing it = tl.reverse().
-// The closing animation is the opening one played backward, so we never write it twice,
-// and if someone clicks again mid-animation, it just turns around smoothly from where it is.
+// - The menu button is a small "✈ Menu" pill at the bottom center of the screen
+//   (easy to reach with the thumb on a phone).
+// - Opening it shows a departures board: each link is a "flight" (time, destination, gate, status),
+//   and the letters flip through random characters before landing on the right one,
+//   like the old split-flap boards in train stations and airports.
+// - The section we're currently looking at is marked "BOARDING".
 //
-// React keeps track of whether the menu is open (`open` state), and GSAP only animates.
+// Two animations work together:
+//   1. a paused timeline for the overlay and the board (play to open, reverse to close, like before);
+//   2. the letter flips, played fresh every time we open (they don't need to play backward).
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CONTACT, whatsappLink } from '../data/contact'
 
-// The menu links. `target` is the id of the section we scroll to.
-// For now they all point to sections of the home page; we'll switch to real pages later.
-const LINKS = [
-  { label: 'Home', target: 'top' },
-  { label: 'Services', target: 'services' },
-  { label: 'About us', target: 'about' },
-  { label: 'Contact', target: 'contact' },
+// One "flight" per link. `target` is the id of the section we scroll to.
+const FLIGHTS = [
+  { label: 'HOME', target: 'top' },
+  { label: 'SERVICES', target: 'services' },
+  { label: 'DESTINATIONS', target: 'destinations' },
+  { label: 'HOW IT WORKS', target: 'process' },
+  { label: 'ABOUT US', target: 'about' },
+  { label: 'FAQ', target: 'faq' },
+  { label: 'CONTACT', target: 'contact' },
 ]
 
-// Contact details now live in data/contact.js, shared with the rest of the page.
+// Every column has a fixed number of flaps, like a real board.
+// Shorter texts are padded with spaces (padEnd), so all rows line up.
+const WIDTH = { time: 5, dest: 12, gate: 2, status: 10 }
+
+// The characters a flap can show while it spins.
+const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+
+// The board's clock shows the time in India, where the agency is (not the visitor's own time).
+const indiaTime = (date) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', minute: '2-digit' }).format(date)
+
+// Builds the board rows when we open the menu.
+// Departure times start at the next 5-minute mark and go up by 15 minutes, so the board looks alive.
+// The section in view gets "BOARDING", Contact gets "FINAL CALL" (a little nudge), the rest "ON TIME".
+function buildRows(current) {
+  const first = Math.ceil(Date.now() / 300000) * 300000 // next multiple of 5 min, in ms
+  return FLIGHTS.map((f, i) => {
+    const status = f.target === current ? 'BOARDING' : f.target === 'contact' ? 'FINAL CALL' : 'ON TIME'
+    return {
+      ...f,
+      status,
+      cells: {
+        time: indiaTime(first + i * 15 * 60000),
+        dest: f.label,
+        gate: String(i + 1).padStart(2, '0'),
+        status,
+      },
+    }
+  })
+}
+
+// Which section are we looking at? The last one whose top is above 40% of the screen.
+function currentSection() {
+  let current = 'top'
+  for (const f of FLIGHTS) {
+    const el = document.getElementById(f.target)
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = f.target
+  }
+  return current
+}
+
+// A row of flaps for one column. Each letter is its own <span> (one flap).
+// The real letter is stored in data-char: the animation reads it to know where to stop.
+function Flaps({ text, size }) {
+  return (
+    <span className="flaps" aria-hidden="true">
+      {text.padEnd(size, ' ').slice(0, size).split('').map((ch, i) => (
+        <span className="flap" data-char={ch} key={i}>{ch}</span>
+      ))}
+    </span>
+  )
+}
 
 export default function Menu() {
   const [open, setOpen] = useState(false)
+  const [rows, setRows] = useState(() => buildRows('top'))
+  const [clock, setClock] = useState(() => indiaTime(Date.now()))
   const root = useRef(null)
-  const burger = useRef(null)
+  const pill = useRef(null)
   const tl = useRef(null)
-  // When a link is clicked, we remember where to go, close the menu,
-  // and only scroll once the page is unlocked (see the effect below).
   const pendingTarget = useRef(null)
 
-  // ---- Build the timeline once, paused
-  useGSAP(
+  // ---- 1. The overlay + board timeline, built once and paused
+  const { contextSafe } = useGSAP(
     () => {
       const q = gsap.utils.selector(root)
-
       tl.current = gsap
         .timeline({ paused: true, defaults: { ease: 'power3.out' } })
-        // 1. The overlay opens like a circle growing from the burger (top-right corner).
-        //    clip-path: circle(radius at x y) only shows what's inside that circle.
-        //    Radius 0% = nothing visible, 150% = big enough to cover the whole screen.
-        //    autoAlpha also switches visibility, so when the menu is closed its links
-        //    can't be reached with the Tab key.
-        .fromTo(
-          q('.overlay'),
-          { autoAlpha: 0, clipPath: 'circle(0% at calc(100% - 40px) 34px)' },
-          { autoAlpha: 1, clipPath: 'circle(150% at calc(100% - 40px) 34px)', duration: 0.8, ease: 'power3.inOut' }
-        )
-        // 2. The burger's 3 lines turn into an ✕, at the same time ('<').
-        //    The top and bottom lines move to the middle and rotate in opposite directions,
-        //    the middle one fades out.
-        .to(q('.burger .l1'), { y: 7, rotate: 45, duration: 0.4 }, '<')
-        .to(q('.burger .l3'), { y: -7, rotate: -45, duration: 0.4 }, '<')
-        .to(q('.burger .l2'), { scaleX: 0, autoAlpha: 0, duration: 0.2 }, '<')
-        // 3. The links slide up one by one.
-        //    Each link sits in a box with overflow: hidden, and starts 110% below it,
-        //    so it looks like it's rising out of a slot (a "mask reveal").
-        //    stagger: 0.08 = each link starts 0.08s after the previous one.
-        .fromTo(q('.menu-link span'), { yPercent: 110 }, { yPercent: 0, duration: 0.7, stagger: 0.08 }, '-=0.35')
-        // 4. Then the contact strip and the orbit fade in.
-        .fromTo(q('.menu-contact'), { autoAlpha: 0, y: 20 }, { autoAlpha: 1, y: 0, duration: 0.5 }, '-=0.4')
-        .fromTo(q('.orbit'), { autoAlpha: 0, scale: 0.8 }, { autoAlpha: 1, scale: 1, duration: 0.9 }, '<')
+        .fromTo(q('.overlay'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' })
+        // The board rises from where the pill is, as if the pill unfolded into it.
+        // transformOrigin 'bottom center' = it grows from its bottom edge.
+        .fromTo(q('.board'), { y: 80, scale: 0.92, autoAlpha: 0, transformOrigin: 'bottom center' }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.6 }, '<0.05')
+        .fromTo(q('.menu-contact'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4 }, '-=0.2')
+        // The pill's plane turns into a ✕ (rotates 45°: the plane's wings make the cross shape).
+        .to(q('.pill-icon'), { rotate: 45, duration: 0.4 }, 0)
     },
     { scope: root }
   )
 
-  // ---- React to `open` changing: play or reverse, lock the page scroll, handle focus
+  // ---- 2. The split-flap effect
+  // For each flap: a few quick random characters, then the real one. Each change comes with
+  // a tiny flip (rotationX from -80° back to 0), which is what makes it feel mechanical.
+  // Rows start one after another, and inside a row the flaps go left to right.
+  // contextSafe: these tweens are created after mount (on open), so we let useGSAP track them.
+  const flipAll = contextSafe(() => {
+    const boardRows = root.current.querySelectorAll('.board-row')
+    boardRows.forEach((row, r) => {
+      row.querySelectorAll('.flap').forEach((flap, c) => {
+        const final = flap.dataset.char
+        const spins = 4 + Math.floor(Math.random() * 6) // 4 to 9 random letters before stopping
+        // We don't animate a property here: we just need a clock that "ticks" `spins` times.
+        // An empty tween with repeat does that, and onRepeat runs on every tick.
+        gsap.to({}, {
+          duration: 0.055,
+          repeat: spins,
+          delay: r * 0.07 + c * 0.012,
+          onRepeat: () => {
+            flap.textContent = final === ' ' ? ' ' : CHARSET[Math.floor(Math.random() * CHARSET.length)]
+            gsap.fromTo(flap, { rotationX: -80 }, { rotationX: 0, duration: 0.05, ease: 'none' })
+          },
+          onComplete: () => {
+            flap.textContent = final // always end on the real letter
+            gsap.fromTo(flap, { rotationX: -80 }, { rotationX: 0, duration: 0.08, ease: 'power1.out' })
+          },
+        })
+      })
+    })
+  })
+
+  // ---- Open / close
+  const openMenu = () => {
+    setRows(buildRows(currentSection())) // fresh times + "BOARDING" on the current section
+    setClock(indiaTime(Date.now()))
+    setOpen(true)
+  }
+
   useEffect(() => {
     if (!tl.current) return
     const html = document.documentElement
-
     if (open) {
       tl.current.timeScale(1).play()
-      // Lock the page behind the menu, so scrolling doesn't move the globe story.
-      html.style.overflow = 'hidden'
-      // Put the keyboard focus on the first link, so keyboard users land in the menu.
-      // We wait a tiny bit: the browser refuses to focus an element that is still
-      // visibility: hidden, and GSAP only makes the overlay visible on the next frame.
-      gsap.delayedCall(0.05, () => root.current?.querySelector('.menu-link')?.focus({ preventScroll: true }))
+      html.style.overflow = 'hidden' // lock the page behind the board
+      flipAll()
+      // Focus the first flight for keyboard users (after a tiny delay: hidden elements can't take focus).
+      gsap.delayedCall(0.05, () => root.current?.querySelector('.board-row')?.focus({ preventScroll: true }))
     } else {
-      // Closing is a bit faster than opening (timeScale 1.6 = 1.6× speed): feels snappier.
       tl.current.timeScale(1.6).reverse()
       html.style.overflow = ''
-      // If we closed because a link was clicked, now that the page is unlocked we can scroll.
       if (pendingTarget.current) {
         const el = document.getElementById(pendingTarget.current)
         pendingTarget.current = null
         if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY, behavior: 'smooth' })
       }
     }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [open])
 
-  // ---- Escape closes the menu, and gives the focus back to the burger
+  // The clock ticks while the board is open.
+  useEffect(() => {
+    if (!open) return
+    const id = setInterval(() => setClock(indiaTime(Date.now())), 10000)
+    return () => clearInterval(id)
+  }, [open])
+
+  // Escape closes the board and gives the focus back to the pill.
   useEffect(() => {
     if (!open) return
     const onKey = (e) => {
-      if (e.key === 'Escape') {
-        setOpen(false)
-        burger.current?.focus()
-      }
+      if (e.key === 'Escape') { setOpen(false); pill.current?.focus() }
     }
     window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey) // cleanup when the menu closes
+    return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
   const go = (e, target) => {
-    // We handle the scroll ourselves (in the effect above), so we stop the browser's default jump.
     e.preventDefault()
     pendingTarget.current = target
-    setOpen(false)
+    if (open) setOpen(false)
+    else {
+      // Links in the top bar work even when the board is closed.
+      pendingTarget.current = null
+      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
+    }
   }
 
   return (
@@ -120,65 +199,73 @@ export default function Menu() {
           <img src="./logo.png" alt="" width="40" height="40" />
           <span>Abroad <em>Travel</em></span>
         </a>
-
         <div className="nav-actions">
-          {/* Desktop: a full button. Mobile: hidden by the CSS, replaced by the icon below. */}
           <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
           <a className="nav-icon" href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">
-            {/* A simple chat bubble icon */}
             <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
               <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
             </svg>
           </a>
-
-          {/* aria-expanded tells screen readers whether the menu is open.
-              aria-controls links the button to the menu it opens. */}
-          <button
-            ref={burger}
-            className="burger"
-            type="button"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            aria-expanded={open}
-            aria-controls="site-menu"
-            onClick={() => setOpen((o) => !o)}
-          >
-            <span className="l1" />
-            <span className="l2" />
-            <span className="l3" />
-          </button>
         </div>
       </header>
 
-      <div className="overlay" id="site-menu" aria-hidden={!open}>
-        {/* Decoration: a ring like the one around the planet in the logo, turning slowly (CSS animation) */}
-        <svg className="orbit" viewBox="0 0 400 400" aria-hidden="true">
-          <defs>
-            <linearGradient id="orbitGrad" x1="0" x2="1">
-              <stop offset="0" stopColor="#c2379a" />
-              <stop offset="1" stopColor="#f0b82d" />
-            </linearGradient>
-          </defs>
-          <circle cx="200" cy="200" r="90" fill="#1a2fa0" />
-          <ellipse cx="200" cy="200" rx="185" ry="60" fill="none" stroke="url(#orbitGrad)" strokeWidth="6" strokeLinecap="round" strokeDasharray="700 500" />
+      {/* The pill: opens and closes the board. It stays above the overlay, so it's also the close button. */}
+      <button
+        ref={pill}
+        className={'menu-pill' + (open ? ' is-open' : '')}
+        type="button"
+        aria-expanded={open}
+        aria-controls="site-menu"
+        onClick={() => (open ? setOpen(false) : openMenu())}
+      >
+        {/* A plane seen from above, pointing up. Rotated 45° it reads as an ✕. */}
+        <svg className="pill-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path d="M12 2c.8 0 1.3.9 1.3 2v5.2l7.7 4.6v2l-7.7-2.3V18l2.2 1.7V21L12 20l-3.5 1v-1.3l2.2-1.7v-4.5L3 15.8v-2l7.7-4.6V4c0-1.1.5-2 1.3-2z" fill="currentColor" />
         </svg>
+        <span>{open ? 'Close' : 'Menu'}</span>
+      </button>
 
-        <nav aria-label="Main">
-          <ul className="menu-links">
-            {LINKS.map((l) => (
-              <li key={l.target}>
-                <a className="menu-link" href={'#' + l.target} onClick={(e) => go(e, l.target)}>
-                  <span>{l.label}</span>
+      <div className="overlay" id="site-menu" aria-hidden={!open}>
+        <div className="board" role="navigation" aria-label="Main">
+          <div className="board-head">
+            <p className="board-title">Departures</p>
+            <p className="board-clock">Haryana <b>{clock}</b></p>
+          </div>
+
+          {/* Column titles (hidden on small screens, where only the destination is shown) */}
+          <div className="board-cols" aria-hidden="true">
+            <span className="c-time">Time</span>
+            <span className="c-dest">Destination</span>
+            <span className="c-gate">Gate</span>
+            <span className="c-status">Status</span>
+          </div>
+
+          <ul className="board-rows">
+            {rows.map((r) => (
+              <li key={r.target}>
+                {/* The whole row is one link. aria-label gives screen readers the plain name,
+                    since the flaps are just decoration for them. */}
+                <a
+                  className={'board-row' + (r.status === 'BOARDING' ? ' is-boarding' : '') + (r.status === 'FINAL CALL' ? ' is-final' : '')}
+                  href={'#' + r.target}
+                  aria-label={r.label.toLowerCase() + (r.status === 'BOARDING' ? ' (current section)' : '')}
+                  aria-current={r.status === 'BOARDING' ? 'location' : undefined}
+                  onClick={(e) => go(e, r.target)}
+                >
+                  <span className="c-time"><Flaps text={r.cells.time} size={WIDTH.time} /></span>
+                  <span className="c-dest"><Flaps text={r.cells.dest} size={WIDTH.dest} /></span>
+                  <span className="c-gate"><Flaps text={r.cells.gate} size={WIDTH.gate} /></span>
+                  <span className="c-status"><Flaps text={r.cells.status} size={WIDTH.status} /></span>
                 </a>
               </li>
             ))}
           </ul>
-        </nav>
+        </div>
 
         <div className="menu-contact">
           <p><span>Call</span>{CONTACT.phone}</p>
           <p><span>WhatsApp</span><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
           <p><span>Visit</span>{CONTACT.address}</p>
-          <p className="note">Contact details are placeholders.</p>
         </div>
       </div>
     </div>
