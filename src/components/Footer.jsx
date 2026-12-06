@@ -7,6 +7,7 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CONTACT, whatsappLink } from '../data/contact'
+import OfficeLinks from './OfficeLinks'
 
 const NAME = 'ABROAD TRAVEL'
 
@@ -52,9 +53,9 @@ export default function Footer() {
           <ul>
             <li>{CONTACT.phone}</li>
             <li><a href={whatsappLink()} target="_blank" rel="noreferrer">WhatsApp</a></li>
-            <li>{CONTACT.address}</li>
             <li>{CONTACT.hours}</li>
           </ul>
+          <OfficeLinks className="footer-offices" />
         </div>
         <div className="footer-legal">
           <p className="footer-title">Good to know</p>

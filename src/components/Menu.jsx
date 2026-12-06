@@ -15,6 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CONTACT, whatsappLink } from '../data/contact'
+import OfficeLinks from './OfficeLinks'
 
 // One "flight" per link. `target` is the id of the section we scroll to.
 const FLIGHTS = [
@@ -261,7 +262,7 @@ export default function Menu() {
         <div className="menu-contact">
           <p><span>Call</span>{CONTACT.phone}</p>
           <p><span>WhatsApp</span><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
-          <p><span>Visit</span>{CONTACT.address}</p>
+          <div><span>Visit</span><OfficeLinks /></div>
         </div>
       </div>
     </div>

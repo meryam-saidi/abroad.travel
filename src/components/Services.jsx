@@ -5,6 +5,8 @@
 // Two new techniques here:
 //   1. ScrollTrigger.batch(): cards appear in small groups as they enter the screen.
 //   2. A 3D tilt on hover, made smooth with gsap.quickTo().
+//   3. When a title is clicked in the globe story, we scroll to the matching card
+//      and its title briefly turns gold, so the eye finds it.
 
 import { useRef } from 'react'
 import gsap from 'gsap'
@@ -38,7 +40,49 @@ export default function Services() {
   const root = useRef(null)
 
   useGSAP(
-    () => {
+    (context, contextSafe) => {
+      // ---- Coming from the globe story: scroll to the card, then briefly turn its title gold
+      // The story sends a 'show-service' event with the service id (see goToService in GlobeStory.jsx).
+      // contextSafe: the tweens are created later, on the event, so we let useGSAP track them.
+      const onShow = contextSafe((e) => {
+        const card = root.current.querySelector('#service-' + e.detail.id)
+        if (!card) return
+
+        // We want the highlight to start once the scroll is over, not during it (we wouldn't see it).
+        // The browser fires 'scrollend' when a scroll stops. Some older browsers don't have it,
+        // so we also set a timer as a backup. `done` makes sure the highlight only runs once.
+        let done = false
+        const run = () => {
+          if (done) return
+          done = true
+          window.removeEventListener('scrollend', run)
+          highlight(card)
+          // Move the keyboard focus to the card's link, so keyboard users continue from there.
+          card.querySelector('.service-link')?.focus({ preventScroll: true })
+        }
+
+        const r = card.getBoundingClientRect()
+        const alreadyVisible = r.top >= 0 && r.bottom <= window.innerHeight
+        if (alreadyVisible) return run() // no scroll needed, so no 'scrollend' would ever come
+
+        window.addEventListener('scrollend', run)
+        setTimeout(run, 2500)
+        // block: 'center' = stop when the card is in the middle of the screen, not glued to the top.
+        card.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      })
+
+      // The highlight: the title fades to gold, holds a moment, then fades back.
+      // We don't write the "normal" color here: clearProps removes the color GSAP set,
+      // so the title goes back to whatever the CSS says (if we change the CSS later, this still works).
+      const highlight = (card) => {
+        const title = card.querySelector('h3')
+        gsap.timeline()
+          .to(title, { color: '#f0b82d', duration: 0.4, ease: 'power1.out' })
+          .to(title, { color: getComputedStyle(card).color, duration: 1.2, ease: 'power1.inOut', clearProps: 'color' }, '+=0.6')
+      }
+
+      window.addEventListener('show-service', onShow)
+
       const mm = gsap.matchMedia()
 
       mm.add('(prefers-reduced-motion: no-preference)', () => {
@@ -96,6 +140,9 @@ export default function Services() {
         })
         return () => cleanups.forEach((c) => c())
       })
+
+      // Cleanup when the component unmounts.
+      return () => window.removeEventListener('show-service', onShow)
     },
     { scope: root }
   )
@@ -110,7 +157,7 @@ export default function Services() {
 
       <ul className="service-grid">
         {SERVICES.map((s) => (
-          <li className="service-card" key={s.id}>
+          <li className="service-card" id={'service-' + s.id} key={s.id}>
             <svg className="service-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
               <path d={ICONS[s.id]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>

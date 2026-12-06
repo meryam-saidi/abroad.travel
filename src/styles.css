@@ -35,7 +35,10 @@ body {
   overflow-x: clip;
 }
 
-:focus:not(:focus-visible) { outline: none; }
+
+:focus:not(:focus-visible) { outline: none; } 
+* { -webkit-tap-highlight-color: transparent; }
+.using-mouse :focus-visible { outline: none; }
 
 /* ---------- Navigation ---------- */
 .nav {
@@ -135,7 +138,7 @@ body {
   width: min(100%, 920px); display: flex; flex-wrap: wrap; gap: 12px 48px; color: var(--muted);
 }
 .menu-contact p { margin: 0; }
-.menu-contact span { display: block; font-size: 13px; color: var(--gold); }
+.menu-contact > * > span { display: block; font-size: 13px; color: var(--gold); } /* the small labels (Call, WhatsApp, Visit) */
 .menu-contact a { color: var(--ink); }
 
 /* Small screens: only the destination column, and a "BOARDING" tag on the current row */
@@ -192,18 +195,28 @@ body {
 .rail li.on::before { background: var(--gold); transform: scale(1.5); }
 
 /* Cartes de service */
-.cards { position: absolute; left: calc(max(4vw, 16px) + 170px); top: 50%; transform: translateY(-50%); width: min(400px, 34vw); }
-.card {
+.stops { position: absolute; left: calc(max(4vw, 16px) + 170px); top: 50%; transform: translateY(-50%); width: min(400px, 34vw); }
+/* A "stop": just text floating next to the globe, no card around it.
+   The soft dark shadow keeps it readable when it passes over the globe. */
+.stop {
   position: absolute; top: 50%; left: 0; right: 0; translate: 0 -50%;
   visibility: hidden; opacity: 0;
-  padding: 28px; border-radius: 20px;
-  background: #120e4dcc; backdrop-filter: blur(10px);
-  border: 1px solid #5e51f655;
-  box-shadow: 0 20px 60px #00000066;
+  text-shadow: 0 2px 18px #07062a, 0 0 4px #07062acc;
 }
-.card .where { margin: 0 0 8px; color: var(--gold); font-size: 14px; font-weight: 500; }
-.card h2 { margin: 0 0 10px; font: 400 clamp(22px, 2.4vw, 30px)/1.15 var(--display); }
-.card p:last-child { margin: 0; color: var(--muted); }
+.stop .where { margin: 0 0 8px; color: var(--gold); font-size: 14px; font-weight: 500; }
+.stop h2 { margin: 0 0 12px; font: 400 clamp(24px, 2.6vw, 34px)/1.15 var(--display); }
+.stop p:last-child { margin: 0; color: var(--muted); }
+
+/* The title is a link: a small arrow after it, and on hover a gold line drawing itself underneath. */
+.stop-link { position: relative; color: var(--ink); text-decoration: none; }
+.stop-link::after {
+  content: ''; position: absolute; left: 0; right: 0; bottom: -4px; height: 2px;
+  background: linear-gradient(90deg, var(--magenta), var(--gold));
+  transform: scaleX(0); transform-origin: left; transition: transform .4s ease;
+}
+.stop-link:hover::after, .stop-link:focus-visible::after { transform: scaleX(1); }
+.stop-arrow { display: inline-block; margin-left: 12px; font-size: .7em; color: var(--gold); transition: transform .3s; }
+.stop-link:hover .stop-arrow { transform: translateX(6px); }
 
 .outro {
   position: absolute; left: 50%; bottom: 10vh; transform: translateX(-50%);
@@ -415,6 +428,13 @@ body {
 .form-done p { margin: 0; color: var(--muted); }
 .link-btn { background: none; border: 0; padding: 8px 0; color: var(--muted); text-decoration: underline; cursor: pointer; font: 15px var(--body); }
 
+/* Office links (menu, contact, footer) */
+.office-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+.office-links a { color: var(--ink); text-decoration: none; border-bottom: 1px solid #ffffff33; transition: color .2s, border-color .2s; }
+.office-links a:hover { color: var(--gold); border-color: var(--gold); }
+.office-links span { font-size: .85em; color: var(--gold); }
+.footer .footer-offices { margin-top: 8px; }
+
 /* ---------- Footer ---------- */
 .footer { padding-top: 72px; border-top: 1px solid #ffffff14; background: linear-gradient(#07062a00, #0b0840); overflow: hidden; }
 .footer-cols { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 32px; }
@@ -466,8 +486,8 @@ body {
 @media (max-width: 760px) {
   .globe { height: 58%; top: 7%; }
   .rail { display: none; }
-  .cards { left: 16px; right: 16px; width: auto; top: auto; bottom: 88px; transform: none; height: 220px; } /* 88px: above the menu pill */
-  .card { top: auto; bottom: 0; translate: none; padding: 22px; }
+  .stops { left: 16px; right: 16px; width: auto; top: auto; bottom: 88px; transform: none; height: 220px; } /* 88px: above the menu pill */
+  .stop { top: auto; bottom: 0; translate: none; }
   .intro { bottom: 88px; } /* above the menu pill, which stays in the middle on mobile */
   .outro { bottom: 100px; }
   .brand em { display: none; }
@@ -481,5 +501,5 @@ body {
 .is-static .globe { position: relative; height: 60vh; }
 .is-static .intro, .is-static .outro { position: static; transform: none; margin: 30px auto; }
 .is-static .hint, .is-static .rail { display: none; }
-.is-static .cards { position: static; transform: none; width: auto; display: grid; gap: 16px; padding: 0 max(4vw, 16px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); height: auto; }
-.is-static .card, .is-static .outro { position: static; translate: none; visibility: visible; opacity: 1; }
+.is-static .stops { position: static; transform: none; width: auto; display: grid; gap: 16px; padding: 0 max(4vw, 16px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); height: auto; }
+.is-static .stop, .is-static .outro { position: static; translate: none; visibility: visible; opacity: 1; }

@@ -1,4 +1,4 @@
-// The home page scroll story: the globe, the service cards, and the GSAP timeline
+// The home page scroll story: the globe, the service texts ("stops"), and the GSAP timeline
 // that ties everything to the scroll.
 //
 // How the whole thing works, in short:
@@ -32,6 +32,14 @@ const unwrap = (lon, prev) => {
   while (lon - prev > 180) lon -= 360
   while (lon - prev < -180) lon += 360
   return lon
+}
+
+// Clicking a stop's title: we don't scroll here. We send a custom event, and the Services
+// section (which owns the cards) scrolls to the right card and highlights it.
+// Same idea as the "Enquire" buttons talking to the contact form.
+const goToService = (e, id) => {
+  e.preventDefault()
+  window.dispatchEvent(new CustomEvent('show-service', { detail: { id } }))
 }
 
 export default function GlobeStory() {
@@ -88,13 +96,13 @@ export default function GlobeStory() {
             })
           })
 
-          // q('.card') = querySelectorAll, but only inside our section (thanks to `scope`).
+          // q('.stop') = querySelectorAll, but only inside our section (thanks to `scope`).
           const q = gsap.utils.selector(root)
-          const cards = q('.card')
+          const stops = q('.stop')
           const steps = q('.rail li')
 
           // Reduced motion: no pin, no scroll animation. We show every flight already drawn
-          // and every card at once (the CSS for .is-static lays them out as a grid).
+          // and every stop at once (the CSS for .is-static lays them out as a grid).
           if (reduce) {
             root.current.classList.add('is-static')
             state.arcs.forEach((a) => { a.p = 1; a.o = 0.7; a.plane = false })
@@ -107,8 +115,8 @@ export default function GlobeStory() {
             }
           }
 
-          // On desktop the globe slides 20% to the right to leave room for the cards.
-          // On mobile it stays centered (cards go under it).
+          // On desktop the globe slides 20% to the right to leave room for the texts.
+          // On mobile it stays centered (texts go under it).
           const side = mobile ? 0 : 0.2
 
           // ============================================================
@@ -136,7 +144,7 @@ export default function GlobeStory() {
               // out jumpy mouse wheels. 1 second feels soft without lagging.
               scrub: 1,
               // Snap: when the user stops scrolling, we gently glide to the nearest
-              // point where a card is fully readable, instead of stopping halfway
+              // point where a stop is fully readable, instead of stopping halfway
               // through a transition.
               // snapTo receives the current progress (0 → 1) and returns where to go.
               // We list our stop points as progress values: the start, each "s0..s6" label, the end.
@@ -212,13 +220,13 @@ export default function GlobeStory() {
               tl.to(arcs, { p: 1, duration: 1.4, ease: 'power1.inOut', stagger: 0.15 }, at + '+=0.4')
             }
 
-            // Cards: the previous one leaves upward while the new one comes in from below.
+            // Stops: the previous one leaves upward while the new one comes in from below.
             // fromTo instead of to: we set the start values ourselves, so scrolling back up
             // always returns to the exact same state.
-            if (i > 0) tl.to(cards[i - 1], { autoAlpha: 0, y: -40, duration: 0.5 }, at)
-            tl.fromTo(cards[i], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.6 }, at + '+=0.5')
+            if (i > 0) tl.to(stops[i - 1], { autoAlpha: 0, y: -40, duration: 0.5 }, at)
+            tl.fromTo(stops[i], { autoAlpha: 0, y: 50 }, { autoAlpha: 1, y: 0, duration: 0.6 }, at + '+=0.5')
 
-            // '>' = at the end of the last tween. This label marks "the card is fully visible":
+            // '>' = at the end of the last tween. This label marks "the stop is fully visible":
             // it's one of the points the snap stops at.
             tl.addLabel('s' + i, '>')
             // An empty tween is just a pause: some scroll where nothing moves, so there's time to read.
@@ -228,7 +236,7 @@ export default function GlobeStory() {
           // ---- Outro: zoom out on all the flights, then the call to action
           const all = state.arcs
           tl.addLabel('outro')
-            .to(cards[cards.length - 1], { autoAlpha: 0, y: -40, duration: 0.5 }, 'outro')
+            .to(stops[stops.length - 1], { autoAlpha: 0, y: -40, duration: 0.5 }, 'outro')
             .to(q('.rail'), { autoAlpha: 0, duration: 0.4 }, 'outro')
             .to(state, { lon: ORIGIN.coords[0] - 20, lat: 20, zoom: mobile ? 0.9 : 0.85, offsetX: 0, homePulse: 1, duration: 1.4 }, 'outro')
             .to(all, { o: 0.75, duration: 0.8 }, 'outro+=0.4')
@@ -247,12 +255,12 @@ export default function GlobeStory() {
     { scope: root }
   )
 
-  // All the cards and texts are in the HTML from the start, hidden by the CSS
+  // All the stops and texts are in the HTML from the start, hidden by the CSS
   // (opacity 0 / visibility hidden). The timeline only shows and hides them.
   return (
     <section className="story" ref={root} aria-label="Our services around the world">
       <div className="stage" ref={stage}>
-        {/* aria-hidden: the globe is decoration, screen readers read the cards instead */}
+        {/* aria-hidden: the globe is decoration, screen readers read the stops instead */}
         <canvas ref={canvas} className="globe" aria-hidden="true" />
 
         <div className="intro">
@@ -267,14 +275,20 @@ export default function GlobeStory() {
           {SERVICES.map((s) => <li key={s.id}>{s.title}</li>)}
         </ol>
 
-        {/* One card per service, all stacked in the same spot */}
-        <div className="cards">
-          {SERVICES.map((s, i) => (
-            <article className="card" key={s.id}>
+        {/* One floating text per service ("stop"), all stacked in the same spot.
+            The title is a link to the matching card in the Services section, for people
+            who spotted what they need and don't want to scroll through the whole story. */}
+        <div className="stops">
+          {SERVICES.map((s) => (
+            <article className="stop" key={s.id}>
               <p className="where">
                 {s.home ? 'Right here in Haryana' : s.fan ? 'Flights worldwide' : `${ORIGIN.name} → ${s.dest.name}`}
               </p>
-              <h2>{s.title}</h2>
+              <h2>
+                <a className="stop-link" href={'#service-' + s.id} onClick={(e) => goToService(e, s.id)}>
+                  {s.title}
+                </a>
+              </h2>
               <p>{s.text}</p>
             </article>
           ))}

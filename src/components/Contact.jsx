@@ -10,6 +10,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CONTACT, whatsappLink } from '../data/contact'
 import { SERVICES } from '../data/services'
+import OfficeLinks from './OfficeLinks'
 
 const DESTINATIONS = ['Canada', 'United Kingdom', 'Australia', 'United States', 'Schengen area', 'UAE', 'Other / not sure']
 
@@ -95,7 +96,7 @@ export default function Contact() {
           <dl>
             <div><dt>Call</dt><dd>{CONTACT.phone}</dd></div>
             <div><dt>WhatsApp</dt><dd><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></dd></div>
-            <div><dt>Visit</dt><dd>{CONTACT.address}</dd></div>
+            <div><dt>Visit</dt><dd><OfficeLinks /></dd></div>
             <div><dt>Hours</dt><dd>{CONTACT.hours}</dd></div>
           </dl>
         </div>
@@ -119,7 +120,7 @@ export default function Contact() {
               </Field>
               <Field label="Mobile number" name="phone" error={errors.phone}>
                 {/* type="tel" opens the number keypad on phones */}
-                <input name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" value={form.phone} onChange={update} />
+                <input name="phone" type="tel" autoComplete="tel" placeholder="+91 94163 45477" value={form.phone} onChange={update} />
               </Field>
               <div className="field-row">
                 <Field label="I need help with" name="purpose" error={errors.purpose}>
