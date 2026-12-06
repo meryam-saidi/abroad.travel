@@ -1,7 +1,7 @@
 // The top bar (logo + contact) and the menu, styled as an airport DEPARTURES BOARD.
 //
-// - The menu button is a small "✈ Menu" pill at the bottom center of the screen
-//   (easy to reach with the thumb on a phone).
+// - The menu button is a small "✈ Menu" pill: bottom right on desktop (so it doesn't cover the globe),
+//   bottom center on mobile (easy to reach with the thumb).
 // - Opening it shows a departures board: each link is a "flight" (time, destination, gate, status),
 //   and the letters flip through random characters before landing on the right one,
 //   like the old split-flap boards in train stations and airports.
@@ -97,8 +97,9 @@ export default function Menu() {
         .timeline({ paused: true, defaults: { ease: 'power3.out' } })
         .fromTo(q('.overlay'), { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.35, ease: 'none' })
         // The board rises from where the pill is, as if the pill unfolded into it.
-        // transformOrigin 'bottom center' = it grows from its bottom edge.
-        .fromTo(q('.board'), { y: 80, scale: 0.92, autoAlpha: 0, transformOrigin: 'bottom center' }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.6 }, '<0.05')
+        // The point it grows from (transform-origin) is set in the CSS, because the pill
+        // isn't in the same place on desktop (bottom right) and mobile (bottom center).
+        .fromTo(q('.board'), { y: 80, scale: 0.92, autoAlpha: 0 }, { y: 0, scale: 1, autoAlpha: 1, duration: 0.6 }, '<0.05')
         .fromTo(q('.menu-contact'), { autoAlpha: 0, y: 16 }, { autoAlpha: 1, y: 0, duration: 0.4 }, '-=0.2')
         // The pill's plane turns into a ✕ (rotates 45°: the plane's wings make the cross shape).
         .to(q('.pill-icon'), { rotate: 45, duration: 0.4 }, 0)
@@ -201,11 +202,6 @@ export default function Menu() {
         </a>
         <div className="nav-actions">
           <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
-          <a className="nav-icon" href={whatsappLink()} target="_blank" rel="noreferrer" aria-label="Chat with us on WhatsApp">
-            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
-              <path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" />
-            </svg>
-          </a>
         </div>
       </header>
 

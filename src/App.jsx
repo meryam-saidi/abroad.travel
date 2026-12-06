@@ -25,8 +25,7 @@ export default function App() {
 
       <main id="top">
         {/* We wrap the story in a div with an id rather than adding one inside GlobeStory,
-            so GlobeStory stays untouched. The floating WhatsApp button also uses it
-            to know when the story is over. */}
+            so GlobeStory stays untouched. */}
         <div id="journey">
           <GlobeStory />
         </div>
