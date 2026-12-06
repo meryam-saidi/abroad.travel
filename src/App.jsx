@@ -1,44 +1,54 @@
-// The page layout, top to bottom.
-// Each section has an id, so the menu and footer links can scroll to it.
+// The layout shared by every page: menu on top, the page in the middle, footer at the bottom.
+// <Outlet /> is where React Router puts the current page (Home, a service page...).
 //
-// The ORDER matters for ScrollTrigger, not only for the design:
-// triggers are measured in the order they're created, and a pinned section
-// adds extra scroll space that pushes everything below it further down.
-// Since React runs the components' effects from top to bottom, keeping the
-// components in page order means every pin is measured before the sections under it.
+// It also handles two things that change when we go from one page to another:
+//   1. where we land: at the top of the new page, or on a section if the address has a #hash
+//      (e.g. "/#contact" from a service page);
+//   2. a simple fade-in of the new page.
+import { useEffect, useRef } from 'react'
+import { Outlet, useLocation } from 'react-router-dom'
+import gsap from 'gsap'
+import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useGSAP } from '@gsap/react'
 import Menu from './components/Menu'
-import GlobeStory from './components/GlobeStory'
-import Services from './components/Services'
-import Destinations from './components/Destinations'
-import Process from './components/Process'
-import About from './components/About'
-import Reviews from './components/Reviews'
-import Faq from './components/Faq'
-import Contact from './components/Contact'
 import Footer from './components/Footer'
 import WhatsAppFloat from './components/WhatsAppFloat'
 
+gsap.registerPlugin(ScrollTrigger, useGSAP)
+
 export default function App() {
+  const { pathname, hash } = useLocation()
+  const main = useRef(null)
+
+  // ---- 1. Where we land
+  // We wait one frame (requestAnimationFrame) so the new page is on screen and its pins exist,
+  // then refresh ScrollTrigger (it measures everything again) before scrolling.
+  // No smooth scroll here: when we arrive on a page, we just want to be there.
+  useEffect(() => {
+    const id = requestAnimationFrame(() => {
+      ScrollTrigger.refresh()
+      const el = hash && document.getElementById(hash.slice(1)) // hash.slice(1) removes the "#"
+      if (el) el.scrollIntoView()
+      else window.scrollTo(0, 0)
+    })
+    return () => cancelAnimationFrame(id)
+  }, [pathname, hash])
+
+  // ---- 2. Fade-in on page change
+  // dependencies: [pathname] = run again every time the page (not the hash) changes.
+  useGSAP(
+    () => {
+      gsap.fromTo(main.current, { autoAlpha: 0 }, { autoAlpha: 1, duration: 0.5, ease: 'power1.out' })
+    },
+    { dependencies: [pathname] }
+  )
+
   return (
     <>
       <Menu />
-
-      <main id="top">
-        {/* We wrap the story in a div with an id rather than adding one inside GlobeStory,
-            so GlobeStory stays untouched. */}
-        <div id="journey">
-          <GlobeStory />
-        </div>
-
-        <Services />
-        <Destinations />
-        <Process />
-        <About />
-        <Reviews />
-        <Faq />
-        <Contact />
+      <main id="top" ref={main}>
+        <Outlet />
       </main>
-
       <Footer />
       <WhatsAppFloat />
     </>

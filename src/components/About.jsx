@@ -124,7 +124,7 @@ export default function About() {
         ))}
       </ul>
 
-      <p className="example-note">Example content: story, figures and authorizations to be replaced with the client's real information.</p>
+      <p className="example-note">Example content: story, figures and authorizations to be replaced with Sanju's real information.</p>
     </section>
   )
 }

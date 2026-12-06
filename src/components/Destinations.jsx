@@ -101,7 +101,7 @@ export default function Destinations() {
 
         <div className="dest-foot band-x">
           <div className="dest-progress" aria-hidden="true"><span /></div>
-          <p className="example-note">Example destinations, to confirm with the client.</p>
+          <p className="example-note">Example destinations, to confirm with Sanju.</p>
         </div>
       </div>
     </section>

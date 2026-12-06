@@ -78,7 +78,7 @@ export default function Reviews() {
         </div>
       </div>
 
-      <p className="example-note band-x">Placeholder reviews: to be replaced with real Google reviews from the client.</p>
+      <p className="example-note band-x">Placeholder reviews: to be replaced with real Google reviews later.</p>
     </section>
   )
 }

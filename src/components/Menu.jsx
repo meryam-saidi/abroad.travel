@@ -14,6 +14,7 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { CONTACT, whatsappLink } from '../data/contact'
 import OfficeLinks from './OfficeLinks'
 
@@ -183,8 +184,19 @@ export default function Menu() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
+  const { pathname } = useLocation()
+  const navigate = useNavigate()
+
   const go = (e, target) => {
     e.preventDefault()
+    // On another page (a service page, the 404...), the sections aren't there:
+    // we go to the home page with the section in the address ("/#contact"),
+    // and App.jsx scrolls to it once the home page is shown.
+    if (pathname !== '/') {
+      setOpen(false)
+      navigate(target === 'top' ? '/' : '/#' + target)
+      return
+    }
     pendingTarget.current = target
     if (open) setOpen(false)
     else {
@@ -197,8 +209,8 @@ export default function Menu() {
   return (
     <div ref={root}>
       <header className="nav">
-        <a className="brand" href="#top" onClick={(e) => go(e, 'top')}>
-          <img src="./logo.png" alt="" width="40" height="40" />
+        <a className="brand" href="/" onClick={(e) => go(e, 'top')}>
+          <img src="/logo.png" alt="" width="40" height="40" />
           <span>Abroad <em>Travel</em></span>
         </a>
         <div className="nav-actions">
@@ -244,7 +256,7 @@ export default function Menu() {
                     since the flaps are just decoration for them. */}
                 <a
                   className={'board-row' + (r.status === 'BOARDING' ? ' is-boarding' : '') + (r.status === 'FINAL CALL' ? ' is-final' : '')}
-                  href={'#' + r.target}
+                  href={'/#' + r.target}
                   aria-label={r.label.toLowerCase() + (r.status === 'BOARDING' ? ' (current section)' : '')}
                   aria-current={r.status === 'BOARDING' ? 'location' : undefined}
                   onClick={(e) => go(e, r.target)}

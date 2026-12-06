@@ -6,18 +6,19 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
+import { Link } from 'react-router-dom'
 import { CONTACT, whatsappLink } from '../data/contact'
 import OfficeLinks from './OfficeLinks'
 
 const NAME = 'ABROAD TRAVEL'
 
 const LINKS = [
-  { label: 'Services', href: '#services' },
-  { label: 'Destinations', href: '#destinations' },
-  { label: 'How it works', href: '#process' },
-  { label: 'About us', href: '#about' },
-  { label: 'FAQ', href: '#faq' },
-  { label: 'Contact', href: '#contact' },
+  { label: 'Services', href: '/#services' },
+  { label: 'Destinations', href: '/#destinations' },
+  { label: 'How it works', href: '/#process' },
+  { label: 'About us', href: '/#about' },
+  { label: 'FAQ', href: '/#faq' },
+  { label: 'Contact', href: '/#contact' },
 ]
 
 export default function Footer() {
@@ -46,7 +47,9 @@ export default function Footer() {
       <div className="footer-cols band-x">
         <div>
           <p className="footer-title">Explore</p>
-          <ul>{LINKS.map((l) => <li key={l.href}><a href={l.href}>{l.label}</a></li>)}</ul>
+          {/* Link (from React Router) instead of <a>: it changes page without reloading the whole site.
+              '/#services' = the home page, at the Services section (App.jsx does the scroll). */}
+          <ul>{LINKS.map((l) => <li key={l.href}><Link to={l.href}>{l.label}</Link></li>)}</ul>
         </div>
         <div>
           <p className="footer-title">Contact</p>

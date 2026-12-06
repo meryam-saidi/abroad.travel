@@ -503,3 +503,8 @@ body {
 .is-static .hint, .is-static .rail { display: none; }
 .is-static .stops { position: static; transform: none; width: auto; display: grid; gap: 16px; padding: 0 max(4vw, 16px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); height: auto; }
 .is-static .stop, .is-static .outro { position: static; translate: none; visibility: visible; opacity: 1; }
+
+/* ---------- Temporary pages (service placeholder, 404) ---------- */
+.page-placeholder { min-height: 80vh; display: grid; align-content: center; justify-items: start; gap: 14px; max-width: 900px; margin: 0 auto; padding-top: 120px; }
+.page-placeholder h1 { margin: 0; font: 400 clamp(30px, 4vw, 52px)/1.1 var(--display); }
+.page-placeholder p { margin: 0; color: var(--muted); }

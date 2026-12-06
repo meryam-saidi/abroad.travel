@@ -95,7 +95,7 @@ export default function Faq() {
           )
         })}
       </div>
-      <p className="example-note">Example answers, to check with the client.</p>
+      <p className="example-note">Example answers, to check with Sanju.</p>
     </section>
   )
 }
