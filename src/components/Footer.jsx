@@ -54,11 +54,13 @@ export default function Footer() {
         <div>
           <p className="footer-title">Contact</p>
           <ul>
-            <li>{CONTACT.phone}</li>
+            <li><a href={'tel:+' + CONTACT.whatsappNumber}>{CONTACT.phone}</a></li>
             <li><a href={whatsappLink()} target="_blank" rel="noreferrer">WhatsApp</a></li>
+            <li><a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a></li>
+            <li><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a></li>
+            <li><OfficeLinks className="footer-offices" /></li>
             <li>{CONTACT.hours}</li>
           </ul>
-          <OfficeLinks className="footer-offices" />
         </div>
         <div className="footer-legal">
           <p className="footer-title">Good to know</p>

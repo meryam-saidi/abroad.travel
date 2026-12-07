@@ -430,14 +430,14 @@ body {
 
 /* Office links (menu, contact, footer) */
 .office-links { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.office-links a { color: var(--ink); text-decoration: none; border-bottom: 1px solid #ffffff33; transition: color .2s, border-color .2s; }
+.office-links a { color: var(--ink); text-decoration: none; border-bottom: none; transition: color .2s, border-color .2s; }
 .office-links a:hover { color: var(--gold); border-color: var(--gold); }
 .office-links span { font-size: .85em; color: var(--gold); }
 .footer .footer-offices { margin-top: 8px; }
 
 /* ---------- Footer ---------- */
 .footer { padding-top: 72px; border-top: 1px solid #ffffff14; background: linear-gradient(#07062a00, #0b0840); overflow: hidden; }
-.footer-cols { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 2fr; gap: 32px; }
+.footer-cols { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 100px; }
 .footer-title { margin: 0 0 12px; font-size: 13px; color: var(--gold); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--muted); }
 .footer a { color: var(--ink); text-decoration: none; }
@@ -508,3 +508,6 @@ body {
 .page-placeholder { min-height: 80vh; display: grid; align-content: center; justify-items: start; gap: 14px; max-width: 900px; margin: 0 auto; padding-top: 120px; }
 .page-placeholder h1 { margin: 0; font: 400 clamp(30px, 4vw, 52px)/1.1 var(--display); }
 .page-placeholder p { margin: 0; color: var(--muted); }
+
+/* Long values like the email address can break onto two lines instead of overflowing on small screens */
+.contact-info dd, .menu-contact p { overflow-wrap: anywhere; }

@@ -8,7 +8,8 @@ export default function OfficeLinks({ className = '' }) {
       {OFFICES.map((o) => (
         <li key={o.name}>
           {/* The title attribute shows the full address when we hover the link */}
-          <a href={mapsLink(o.address)} target="_blank" rel="noreferrer" title={o.address}>
+          {/* o.maps || ... = use the office's own Google Maps link if we have it, otherwise search the address */}
+          <a href={o.maps || mapsLink(o.address)} target="_blank" rel="noreferrer" title={o.address}>
             {o.name} <span aria-hidden="true">↗</span>
           </a>
         </li>

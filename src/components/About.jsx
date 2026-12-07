@@ -15,9 +15,9 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 // ⚠️ EXAMPLE CONTENT: everything below is made up, to be replaced with the client's real info.
 // Never publish invented numbers or authorizations: clients check, and in this business trust is everything.
 const STORY = {
-  title: 'Helping Haryana travel the world since 2014',
+  title: 'Helping India travel the world since 2014',
   text: [
-    'Abroad Travel started as a small visa desk in Haryana. Today we help students, families and travellers with everything they need to go abroad: visas, tickets, tours, currency and passports.',
+    'Abroad Travel started as a small visa desk in India. Today we help students, families and travellers with everything they need to go abroad: visas, tickets, tours, currency and passports.',
     'We keep it simple: one advisor follows your file from the first meeting to the day you fly, and we tell you honestly what your options are.',
   ],
 }
@@ -33,7 +33,7 @@ const STATS = [
 const BADGES = [
   'RBI-authorised money changer',
   'IATA-accredited travel agent',
-  'Registered with the Govt. of Haryana',
+  'Registered with the Govt. of India',
 ]
 
 export default function About() {
@@ -99,7 +99,7 @@ export default function About() {
 
         {/* Placeholder frame until we get a real photo of the office or the team */}
         <figure className="about-photo">
-            <img src={teamPhoto} alt="The Abroad Travel team in our Haryana office" loading="lazy" />
+            <img src={teamPhoto} alt="The Abroad Travel team in our office in India" loading="lazy" />
         </figure>
       </div>
 

@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/banner.svg" alt="Abroad Travel: visas, tours and tickets, from Haryana to the world" width="100%">
+  <img src="docs/banner.svg" alt="Abroad Travel: visas, tours and tickets, from India to the world" width="100%">
 </p>
 
 <p align="center">
@@ -10,8 +10,8 @@
 </p>
 
 <p align="center">
-  The home page of <b>Abroad Travel</b>, a visa and travel agency based in Haryana, India.<br>
-  As we scroll, a plane takes off from Haryana and each service becomes a stop on the globe.
+  The home page of <b>Abroad Travel</b>, a visa and travel agency based in India.<br>
+  As we scroll, a plane takes off from India and each service becomes a stop on the globe.
 </p>
 
 ---
@@ -24,13 +24,13 @@
 
 | Stop | Service | Flight |
 |:---:|---|---|
-| 1 | Tour packages | Haryana → Bali |
-| 2 | Study visa | Haryana → Toronto |
-| 3 | Tourist visa | Haryana → Paris |
-| 4 | Immigration help | Haryana → Sydney |
-| 5 | Air tickets | Haryana → 5 cities at once |
-| 6 | Money exchange | Haryana → Dubai |
-| 7 | Passport services | Zoom on Haryana |
+| 1 | Tour packages | India → Bali |
+| 2 | Study visa | India → Canada |
+| 3 | Tourist visa | India → Paris |
+| 4 | Immigration help | India → Sydney |
+| 5 | Air tickets | India → 5 cities at once |
+| 6 | Money exchange | India → Dubai |
+| 7 | Passport services | Zoom on India |
 
 ## 🧭 How it works
 

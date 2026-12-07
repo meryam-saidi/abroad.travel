@@ -282,7 +282,7 @@ export default function GlobeStory() {
           {SERVICES.map((s) => (
             <article className="stop" key={s.id}>
               <p className="where">
-                {s.home ? 'Right here in Haryana' : s.fan ? 'Flights worldwide' : `${ORIGIN.name} → ${s.dest.name}`}
+                {s.home ? 'Right here in India' : s.fan ? 'Flights worldwide' : `${ORIGIN.name} → ${s.dest.name}`}
               </p>
               <h2>
                 <a className="stop-link" href={'#service-' + s.id} onClick={(e) => goToService(e, s.id)}>

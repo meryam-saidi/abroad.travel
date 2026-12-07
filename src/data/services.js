@@ -5,9 +5,10 @@
 // That's the order d3-geo expects, and it's the opposite of Google Maps,
 // which shows "lat, lon". Easy to mix up, so we double-check when we add a place.
 
-// Where every flight starts. For now it's the rough center of Haryana state.
+// Where every flight starts. On the globe, the point is in Haryana (where the office is),
+// but the name we show in the texts is "India": it reads better for visitors everywhere.
 // We'll replace it with the client's exact city later.
-export const ORIGIN = { name: 'Haryana', coords: [76.08, 29.06] }
+export const ORIGIN = { name: 'India', coords: [76.08, 29.06] }
 
 // One entry = one "stop" in the scroll story.
 // The destinations are just examples to make the animation tell a story.
@@ -35,7 +36,8 @@ export const SERVICES = [
     title: 'Study visa',
     text: 'Help choosing a course, preparing your application and putting your student visa file together.',
     includes: ['Course and university shortlist', 'Application and SOP guidance', 'Student visa file and interview prep'],
-    dest: { name: 'Toronto', coords: [-79.38, 43.65] },
+    // The text says Canada; the flight still lands on Toronto's coordinates (a flight needs a precise point).
+    dest: { name: 'Canada', coords: [-79.38, 43.65] },
   },
   {
     id: 'tourist',
@@ -84,7 +86,7 @@ export const SERVICES = [
     text: 'New passports, renewals and corrections: we prepare the paperwork and book your appointment.',
     includes: ['New passports and renewals', 'Name or address corrections', 'Appointment booking and paperwork'],
     // Passport work happens locally, so no flight: we zoom on home instead.
-    dest: { name: 'Haryana', coords: [76.08, 29.06] },
+    dest: { name: 'India', coords: [76.08, 29.06] },
     home: true,
   },
 ]

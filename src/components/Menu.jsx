@@ -238,7 +238,7 @@ export default function Menu() {
         <div className="board" role="navigation" aria-label="Main">
           <div className="board-head">
             <p className="board-title">Departures</p>
-            <p className="board-clock">Haryana <b>{clock}</b></p>
+            <p className="board-clock">India <b>{clock}</b></p>
           </div>
 
           {/* Column titles (hidden on small screens, where only the destination is shown) */}
@@ -272,9 +272,11 @@ export default function Menu() {
         </div>
 
         <div className="menu-contact">
-          <p><span>Call</span>{CONTACT.phone}</p>
+          <p><span>Call</span><a href={'tel:+' + CONTACT.whatsappNumber}>{CONTACT.phone}</a></p>
           <p><span>WhatsApp</span><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
+          <p><span>Email</span><a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a></p>
           <div><span>Visit</span><OfficeLinks /></div>
+          <p><span>Follow</span><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a></p>
         </div>
       </div>
     </div>
