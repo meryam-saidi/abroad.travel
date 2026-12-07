@@ -13,6 +13,7 @@ import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
 import { SERVICES } from '../data/services'
+import { Link } from 'react-router-dom'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -34,7 +35,7 @@ const enquire = (e, title) => {
   e.preventDefault()
   window.dispatchEvent(new CustomEvent('enquire', { detail: { purpose: title } }))
   document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-}
+}// replaced by a Link to the service page, so we can have a separate page for each service
 
 export default function Services() {
   const root = useRef(null)
@@ -166,9 +167,10 @@ export default function Services() {
             <ul className="service-includes">
               {s.includes.map((item) => <li key={item}>{item}</li>)}
             </ul>
-            <a className="service-link" href="#contact" onClick={(e) => enquire(e, s.title)}>
+            {/* Link changes page without reloading the site. s.slug is set in data/services.js (e.g. "study-visa") */}
+            <Link className="service-link" to={`/services/${s.slug}`}>
               Enquire <span aria-hidden="true">→</span>
-            </a>
+            </Link>
           </li>
         ))}
       </ul>
