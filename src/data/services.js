@@ -1,5 +1,9 @@
-// All the content of the globe story lives here, so we can change texts,
-// destinations or the order of the services without touching the animation code.
+// All the agency's services, organised in 5 CATEGORIES (like Indian visa and travel agency sites do):
+// Visas · Immigration · Travel · Money exchange · Passport services.
+// Each category has its own page and its own stop in the globe story, and contains several services (`items`).
+//
+// Everything that shows a service (globe story, Services section, contact form, pages) reads from here,
+// so we change texts, order or destinations here without touching the animation code.
 //
 // Coordinates are always written [longitude, latitude] (x first, then y).
 // That's the order d3-geo expects, and it's the opposite of Google Maps,
@@ -7,86 +11,100 @@
 
 // Where every flight starts. On the globe, the point is in Haryana (where the office is),
 // but the name we show in the texts is "India": it reads better for visitors everywhere.
-// We'll replace it with the client's exact city later.
 export const ORIGIN = { name: 'India', coords: [76.08, 29.06] }
 
-// One entry = one "stop" in the scroll story.
-// The destinations are just examples to make the animation tell a story.
+// One entry = one category = one "stop" in the scroll story.
 //
-// `slug` is the end of the service's page address. We write it by hand instead of building it
-// from the title, so the address (and Google's link to it) doesn't break if we rename a title.
+// - path:  the category's page address. Written by hand (not built from the title),
+//          so the address, and Google's link to it, doesn't break if we rename a title.
+// - where: the small line above the title in the globe story.
+// - items: the services inside the category. Visa types have a `slug`: each gets its own page (/visas/<slug>).
 //
-// `includes` is used by the Services section (the cards under the globe).
+// Globe settings (one of the three):
+// - dest: one flight to one place
+// - fan:  several flights at once (one per point)
+// - home: no flight at all, we zoom on India instead
 //
-// Optional fields:
-// - fan:  several destinations at once (we draw one flight path per point)
-// - home: no flight at all, we zoom on Haryana instead
-export const SERVICES = [
+// ⚠️ EXAMPLE texts and destinations, to check with the client. Their main countries are Canada, USA and Dubai.
+export const CATEGORIES = [
   {
-    id: 'tours',
-    slug: 'tour-packages', // the page address: /services/tour-packages
-    title: 'Tour packages',
-    text: 'Ready-made and custom holidays: flights, hotels, transfers and sightseeing planned in one go.',
-    includes: ['Custom or ready-made itineraries', 'Hotels, transfers and sightseeing', 'Group and family packages'],
-    dest: { name: 'Bali', coords: [115.19, -8.41] },
-  },
-  {
-    id: 'study',
-    slug: 'study-visa', // the page address: /services/study-visa
-    title: 'Study visa',
-    text: 'Help choosing a course, preparing your application and putting your student visa file together.',
-    includes: ['Course and university shortlist', 'Application and SOP guidance', 'Student visa file and interview prep'],
-    // The text says Canada; the flight still lands on Toronto's coordinates (a flight needs a precise point).
-    dest: { name: 'Canada', coords: [-79.38, 43.65] },
-  },
-  {
-    id: 'tourist',
-    slug: 'tourist-visa', // the page address: /services/tourist-visa
-    title: 'Tourist visa',
-    text: 'Document checklists, form filling and appointment booking for visitor visas.',
-    includes: ['Document checklist for your country', 'Form filling and review', 'Appointment booking'],
-    dest: { name: 'Paris', coords: [2.35, 48.86] },
+    id: 'visas',
+    path: '/visas',
+    title: 'Visas',
+    where: 'India → Canada · USA · Dubai',
+    text: 'Study, tourist, work, business and family visas: we prepare your file, check every page and book your appointment.',
+    items: [
+      { slug: 'study-visa', title: 'Study visa', text: 'University shortlist, application, SOP and student visa file.' },
+      { slug: 'tourist-visa', title: 'Tourist / visit visa', text: 'Holidays and family visits: checklist, forms and appointment.' },
+      { slug: 'work-visa', title: 'Work visa', text: 'Work permits and job-based visas, with the documents your employer needs.' },
+      { slug: 'business-visa', title: 'Business visa', text: 'Meetings, conferences and trade fairs abroad.' },
+      { slug: 'spouse-dependent-visa', title: 'Spouse & dependent visa', text: 'Join your partner or family member abroad.' },
+    ],
+    // Their three main countries. The text says USA / Canada; the flights land on precise points.
+    // Vancouver and New York rather than Toronto and New York: their routes from India go
+    // different ways around the pole, so the two flights don't overlap on the globe.
+    fan: [
+      [-123.12, 49.28], // Vancouver (Canada)
+      [-74.0, 40.71], // New York (USA)
+      [55.27, 25.2], // Dubai (UAE)
+    ],
   },
   {
     id: 'immigration',
-    slug: 'immigration-help', // the page address: /services/immigration-help
-    title: 'Immigration help',
-    text: 'Guidance on permanent residence and family pathways, step by step, with honest advice on your options.',
-    includes: ['Profile assessment of your options', 'PR and family pathway guidance', 'Document preparation, step by step'],
-    dest: { name: 'Sydney', coords: [151.21, -33.87] },
+    path: '/immigration',
+    title: 'Immigration',
+    where: 'India → Canada',
+    text: 'Permanent residence and family pathways, step by step, with honest advice on your options.',
+    items: [
+      { title: 'Eligibility assessment', text: 'We look at your profile and tell you which pathways fit.' },
+      { title: 'Permanent residence (PR)', text: 'From your profile to your PR application.' },
+      { title: 'Family sponsorship', text: 'Bring your family to join you abroad.' },
+    ],
+    dest: { name: 'Canada', coords: [-79.38, 43.65] }, // Toronto: another Canadian point than the Visas flight
   },
   {
-    id: 'tickets',
-    slug: 'air-tickets', // the page address: /services/air-tickets
-    title: 'Air tickets',
-    text: 'Domestic and international fares compared and booked for you, one-way or return.',
-    includes: ['Domestic and international fares', 'One-way, return and multi-city', 'Date changes and cancellations'],
-    dest: { name: 'Worldwide', coords: [-0.13, 51.51] },
-    // Air tickets = "we fly you anywhere", so we show several flights at once.
+    id: 'travel',
+    path: '/travel',
+    title: 'Travel',
+    where: 'Holidays and flights worldwide',
+    text: 'Tour packages and air tickets: flights, hotels, transfers and sightseeing planned in one go.',
+    items: [
+      { title: 'Tour packages', text: 'Ready-made and custom holidays, for families and groups.' },
+      { title: 'Air tickets', text: 'Domestic and international fares compared and booked for you.' },
+    ],
     fan: [
-      [-0.13, 51.51], // London
-      [-74.0, 40.71], // New York
+      [115.19, -8.41], // Bali
+      [2.35, 48.86], // Paris
       [103.82, 1.35], // Singapore
-      [139.69, 35.68], // Tokyo
-      [37.62, 55.75], // Moscow
+      [73.51, 4.17], // Malé (Maldives)
     ],
   },
   {
     id: 'forex',
-    slug: 'money-exchange', // the page address: /services/money-exchange
+    path: '/money-exchange',
     title: 'Money exchange',
+    where: 'India → London',
     text: 'Foreign currency for your trip, so you land with cash in hand.',
-    includes: ['Major currencies', 'Cash for your first days abroad', 'Help with travel cards'],
-    dest: { name: 'Dubai', coords: [55.27, 25.2] },
+    items: [
+      { title: 'Currency notes', text: 'Major currencies for your first days abroad.' },
+      { title: 'Forex cards', text: 'Help choosing and loading a travel card.' },
+    ],
+    dest: { name: 'London', coords: [-0.13, 51.51] },
   },
   {
     id: 'passport',
-    slug: 'passport-services', // the page address: /services/passport-services
+    path: '/passport',
     title: 'Passport services',
+    where: 'Right here in India',
     text: 'New passports, renewals and corrections: we prepare the paperwork and book your appointment.',
-    includes: ['New passports and renewals', 'Name or address corrections', 'Appointment booking and paperwork'],
-    // Passport work happens locally, so no flight: we zoom on home instead.
-    dest: { name: 'India', coords: [76.08, 29.06] },
+    items: [
+      { title: 'New passport', text: 'First passport, for adults and children.' },
+      { title: 'Renewal', text: 'Expired or almost full passports.' },
+      { title: 'Corrections', text: 'Name, address or other details to update.' },
+    ],
     home: true,
   },
 ]
+
+// Shortcut: the visa types (the only services with their own page for now).
+export const VISA_TYPES = CATEGORIES.find((c) => c.id === 'visas').items

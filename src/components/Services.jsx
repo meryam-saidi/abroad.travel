@@ -1,179 +1,216 @@
-// The services grid, right after the globe story.
-// The globe shows the services as a journey; this section lists them clearly,
-// for visitors who scroll fast and for Google, which reads text better than a canvas.
+// The services section, right after the globe story: a "split" layout driven by HOVER (no scroll animation).
+// It shows the 5 categories (Visas, Immigration, Travel, Money exchange, Passport services) from data/services.js.
 //
-// Two new techniques here:
-//   1. ScrollTrigger.batch(): cards appear in small groups as they enter the screen.
-//   2. A 3D tilt on hover, made smooth with gsap.quickTo().
-//   3. When a title is clicked in the globe story, we scroll to the matching card
-//      and its title briefly turns gold, so the eye finds it.
+// - Desktop: the 7 services are a list on the right. Hovering (or focusing with the keyboard) a row
+//   makes it the active service. The panel on the left then shows that service: its icon inside the
+//   planet, its description, what's included, and the link to its page. A gold bar slides to the active row.
+//   Clicking a row opens the service page.
+// - Mobile (no hover): no left panel. Each row is an accordion: tap it to open its details and link.
+//
+// Why the details are in the panel and not inside the row: if the row grew on hover, the rows below
+// would move under the mouse and we'd end up hovering another one than we wanted (the "jitter" problem).
+// Rows keep a fixed height, so the list stays still.
 
-import { useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { SERVICES } from '../data/services'
 import { Link } from 'react-router-dom'
+import { CATEGORIES as SERVICES } from '../data/services'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
-// One simple line icon per service (24×24 SVG paths), keyed by the service id.
+// One simple line icon per category (24×24 SVG paths), keyed by the category id.
+// (In this file, one "service" = one category: we import CATEGORIES under the name SERVICES.)
 const ICONS = {
-  tours: 'M3 20h18M5 20V9l7-5 7 5v11M9 20v-6h6v6',
-  study: 'M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5',
-  tourist: 'M4 4h12l4 4v12H4zM8 10h8M8 14h8M8 18h5',
+  visas: 'M4 4h12l4 4v12H4zM8 10h8M8 14h8M8 18h5',
   immigration: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5',
-  tickets: 'M3 8h18v3a2 2 0 0 0 0 4v3H3v-3a2 2 0 0 0 0-4zM14 8v10',
+  travel: 'M3 11.5l18-8-7.5 18-2.5-7.5z',
   forex: 'M4 7h16v10H4zM12 14.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5M7 10v4M17 10v4',
   passport: 'M6 3h12v18H6zM12 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6M9 17h6',
 }
 
-// "Enquire" tells the contact form which service we're interested in, then scrolls to it.
-// The two components don't know each other, so we use a custom browser event:
-// Services shouts "enquire: Study visa", and the form (which listens for it) preselects it.
-const enquire = (e, title) => {
-  e.preventDefault()
-  window.dispatchEvent(new CustomEvent('enquire', { detail: { purpose: title } }))
-  document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' })
-}// replaced by a Link to the service page, so we can have a separate page for each service
+// Same breakpoint as the rest of the CSS (760px).
+const MOBILE = '(max-width: 760px)'
 
 export default function Services() {
   const root = useRef(null)
+  const [active, setActive] = useState(0) // desktop: the service shown in the panel (the first one by default)
+  const [open, setOpen] = useState(-1) // mobile: the accordion row that is open (-1 = none)
+  const [mobile, setMobile] = useState(false)
 
-  useGSAP(
-    (context, contextSafe) => {
-      // ---- Coming from the globe story: scroll to the card, then briefly turn its title gold
-      // The story sends a 'show-service' event with the service id (see goToService in GlobeStory.jsx).
-      // contextSafe: the tweens are created later, on the event, so we let useGSAP track them.
-      const onShow = contextSafe((e) => {
-        const card = root.current.querySelector('#service-' + e.detail.id)
-        if (!card) return
+  // ---- Are we on a small screen? We listen to the media query so it updates when the window is resized.
+  // (We start with false and check in an effect, because `window` doesn't exist when the page
+  // is pre-rendered on the server, which we'll do later for Google.)
+  useEffect(() => {
+    const mq = window.matchMedia(MOBILE)
+    const update = () => setMobile(mq.matches)
+    update()
+    mq.addEventListener('change', update)
+    return () => mq.removeEventListener('change', update)
+  }, [])
 
-        // We want the highlight to start once the scroll is over, not during it (we wouldn't see it).
-        // The browser fires 'scrollend' when a scroll stops. Some older browsers don't have it,
-        // so we also set a timer as a backup. `done` makes sure the highlight only runs once.
-        let done = false
-        const run = () => {
-          if (done) return
-          done = true
-          window.removeEventListener('scrollend', run)
-          highlight(card)
-          // Move the keyboard focus to the card's link, so keyboard users continue from there.
-          card.querySelector('.service-link')?.focus({ preventScroll: true })
-        }
-
-        const r = card.getBoundingClientRect()
-        const alreadyVisible = r.top >= 0 && r.bottom <= window.innerHeight
-        if (alreadyVisible) return run() // no scroll needed, so no 'scrollend' would ever come
-
-        window.addEventListener('scrollend', run)
-        setTimeout(run, 2500)
-        // block: 'center' = stop when the card is in the middle of the screen, not glued to the top.
-        card.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      })
-
-      // The highlight: the title fades to gold, holds a moment, then fades back.
-      // We don't write the "normal" color here: clearProps removes the color GSAP set,
-      // so the title goes back to whatever the CSS says (if we change the CSS later, this still works).
-      const highlight = (card) => {
-        const title = card.querySelector('h3')
-        gsap.timeline()
-          .to(title, { color: '#f0b82d', duration: 0.4, ease: 'power1.out' })
-          .to(title, { color: getComputedStyle(card).color, duration: 1.2, ease: 'power1.inOut', clearProps: 'color' }, '+=0.6')
-      }
-
-      window.addEventListener('show-service', onShow)
-
+  const { contextSafe } = useGSAP(
+    () => {
       const mm = gsap.matchMedia()
 
+      // ---- Light entrance, played once when the section comes into view (same as About).
       mm.add('(prefers-reduced-motion: no-preference)', () => {
-        const cards = gsap.utils.toArray('.service-card', root.current)
-        // Hide the cards first; batch() will reveal them.
-        gsap.set(cards, { autoAlpha: 0, y: 60 })
-
-        // ScrollTrigger.batch() creates one trigger per card, but groups the ones
-        // that enter the screen at (almost) the same moment, and gives us that group (`batch`).
-        // So a row of 3 cards animates together with a stagger, instead of 3 separate pops.
-        ScrollTrigger.batch(cards, {
-          start: 'top 85%',
-          once: true, // animate only the first time, then the triggers are removed
-          onEnter: (batch) =>
-            gsap.to(batch, { autoAlpha: 1, y: 0, duration: 0.8, ease: 'power3.out', stagger: 0.12 }),
-        })
-
-        // Title of the section
-        gsap.from(root.current.querySelector('.section-head'), {
-          y: 40, autoAlpha: 0, duration: 0.8, ease: 'power3.out',
-          scrollTrigger: { trigger: root.current, start: 'top 80%', once: true },
+        gsap.from(root.current.querySelectorAll('.section-head > *, .svc-panel-body, .svc-row'), {
+          y: 30,
+          autoAlpha: 0,
+          duration: 0.7,
+          stagger: 0.06,
+          ease: 'power3.out',
+          scrollTrigger: { trigger: root.current, start: 'top 75%', once: true },
         })
       })
-
-      // The tilt only makes sense with a mouse: '(hover: hover)' is false on phones and tablets.
-      mm.add('(hover: hover) and (prefers-reduced-motion: no-preference)', () => {
-        const cards = gsap.utils.toArray('.service-card', root.current)
-        const cleanups = cards.map((card) => {
-          // gsap.quickTo() creates a reusable function that tweens ONE property to a new value.
-          // pointermove fires dozens of times per second: creating a new gsap.to() each time
-          // would be wasteful, while quickTo just retargets the same tween. Smooth and cheap.
-          const rx = gsap.quickTo(card, 'rotationX', { duration: 0.5, ease: 'power3.out' })
-          const ry = gsap.quickTo(card, 'rotationY', { duration: 0.5, ease: 'power3.out' })
-          gsap.set(card, { transformPerspective: 800 }) // the "distance" of the 3D view: smaller = stronger effect
-
-          const move = (e) => {
-            const r = card.getBoundingClientRect()
-            // Pointer position inside the card, from -0.5 (left/top) to 0.5 (right/bottom).
-            const x = (e.clientX - r.left) / r.width - 0.5
-            const y = (e.clientY - r.top) / r.height - 0.5
-            // Pointer at the top → the top edge tilts away from us (positive rotationX), and so on.
-            rx(-y * 10)
-            ry(x * 10)
-            // We also pass the position to the CSS, which moves a soft light under the pointer (--mx / --my).
-            card.style.setProperty('--mx', `${(x + 0.5) * 100}%`)
-            card.style.setProperty('--my', `${(y + 0.5) * 100}%`)
-          }
-          const leave = () => { rx(0); ry(0) }
-          card.addEventListener('pointermove', move)
-          card.addEventListener('pointerleave', leave)
-          return () => {
-            card.removeEventListener('pointermove', move)
-            card.removeEventListener('pointerleave', leave)
-          }
-        })
-        return () => cleanups.forEach((c) => c())
-      })
-
-      // Cleanup when the component unmounts.
-      return () => window.removeEventListener('show-service', onShow)
     },
     { scope: root }
   )
 
+  // ---- When the active service changes (desktop): animate the panel and move the gold bar.
+  // useGSAP with `dependencies` runs again every time `active` changes.
+  // It runs BEFORE the browser paints, so the new icon never flashes before its fade-in starts.
+  // revertOnUpdate: false = don't undo the previous animation's end state (the bar must stay where it went).
+  useGSAP(
+    () => {
+      if (mobile) return
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      const row = root.current.querySelectorAll('.svc-row')[active]
+      const bar = root.current.querySelector('.svc-bar')
+      if (!row || !bar) return
+
+      // The gold bar takes the position and height of the active row.
+      // overwrite: 'auto' = if the mouse moves fast, the new tween takes over the old one smoothly.
+      gsap.to(bar, { y: row.offsetTop, height: row.offsetHeight, duration: reduce ? 0 : 0.45, ease: 'power3.out', overwrite: 'auto' })
+
+      if (reduce) return
+      // The panel: the icon pops in, the ring turns a little more, the texts slide up.
+      gsap.fromTo('.svc-icon', { autoAlpha: 0, scale: 0.7 }, { autoAlpha: 1, scale: 1, duration: 0.45, ease: 'back.out(1.8)', overwrite: 'auto' })
+      gsap.to('.svc-ring', { rotation: '+=35', duration: 0.8, ease: 'power2.out' }) // '+=35' = 35° more than where it is now
+      gsap.fromTo('.svc-panel-text > *', { y: 14, autoAlpha: 0 }, { y: 0, autoAlpha: 1, duration: 0.4, stagger: 0.05, ease: 'power2.out', overwrite: 'auto' })
+    },
+    { scope: root, dependencies: [active, mobile], revertOnUpdate: false }
+  )
+
+  // ---- Coming from the globe story: the clicked service becomes the active one,
+  // we scroll to the section, then its row title briefly turns gold.
+  // (The story sends a 'show-service' event with the service id, see goToService in GlobeStory.jsx.)
+  useEffect(() => {
+    const highlight = contextSafe((el) => {
+      gsap.timeline()
+        .to(el, { color: '#f0b82d', duration: 0.4, ease: 'power1.out' })
+        .to(el, { color: getComputedStyle(el.parentElement).color, duration: 1.2, ease: 'power1.inOut', clearProps: 'color' }, '+=0.6')
+    })
+
+    const onShow = (e) => {
+      const i = SERVICES.findIndex((s) => s.id === e.detail.id)
+      if (i < 0) return
+      setActive(i)
+      setOpen(i)
+      const row = root.current.querySelectorAll('.svc-row')[i]
+
+      // We start the highlight once the scroll is over (the browser fires 'scrollend'),
+      // with a timer as a backup for older browsers. `done` makes sure it only runs once.
+      let done = false
+      const run = () => {
+        if (done) return
+        done = true
+        window.removeEventListener('scrollend', run)
+        highlight(row.querySelector('.svc-row-title'))
+      }
+      window.addEventListener('scrollend', run)
+      setTimeout(run, 2500)
+      // block: 'center' = stop with the row in the middle of the screen.
+      row.scrollIntoView({ behavior: 'smooth', block: 'center' })
+    }
+    window.addEventListener('show-service', onShow)
+    return () => window.removeEventListener('show-service', onShow)
+  }, [contextSafe])
+
+  const s = SERVICES[active]
+
   return (
     <section className="services band" id="services" ref={root}>
+      {/* ---- First row: the label and the section title, across the full width */}
       <div className="section-head">
         <p className="kicker">Services</p>
         <h2>Everything for your trip, in one place</h2>
-        <p>From the first visa question to the day you land, one team handles it all.</p>
       </div>
 
-      <ul className="service-grid">
-        {SERVICES.map((s) => (
-          <li className="service-card" id={'service-' + s.id} key={s.id}>
-            <svg className="service-icon" viewBox="0 0 24 24" width="28" height="28" aria-hidden="true">
-              <path d={ICONS[s.id]} fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
-            </svg>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <ul className="service-includes">
-              {s.includes.map((item) => <li key={item}>{item}</li>)}
-            </ul>
-            {/* Link changes page without reloading the site. s.slug is set in data/services.js (e.g. "study-visa") */}
-            <Link className="service-link" to={`/services/${s.slug}`}>
-              Enquire <span aria-hidden="true">→</span>
-            </Link>
-          </li>
-        ))}
-      </ul>
+      {/* ---- Second row: the split (panel on the left, list on the right) */}
+      <div className="svc-wrap">
+        {/* Left: the panel showing the active service (desktop only) */}
+        <div className="svc-panel">
+          {/* aria-live="polite": screen readers announce the new content when the active service changes */}
+          <div className="svc-panel-body" aria-live="polite">
+            <div className="svc-planet" aria-hidden="true">
+              <span className="svc-ring" />
+              <svg className="svc-icon" viewBox="0 0 24 24" width="84" height="84">
+                <path d={ICONS[s.id]} fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
+            {/* key={s.id}: React rebuilds this block when the service changes, so GSAP animates fresh elements */}
+            <div className="svc-panel-text" key={s.id}>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+              <ul className="chips">
+                {s.items.map((item) => <li key={item.title}>{item.title}</li>)}
+              </ul>
+              <Link className="svc-more" to={s.path}>View the page <span aria-hidden="true">→</span></Link>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: the list of services */}
+        <div className="svc-list-wrap">
+          {/* The gold bar that slides to the active row (desktop). GSAP sets its position and height.
+              It sits next to the <ul>, not inside: a <ul> may only contain <li>. */}
+          <div className="svc-bar" aria-hidden="true" />
+          <ul className="svc-list">
+
+          {SERVICES.map((item, i) => (
+            <li className={'svc-row' + (i === active ? ' is-active' : '') + (i === open ? ' is-open' : '')} id={'service-' + item.id} key={item.id}>
+              {mobile ? (
+                // Mobile: the row is a button that opens or closes its details (accordion).
+                <>
+                  <button
+                    type="button"
+                    className="svc-row-btn"
+                    aria-expanded={i === open}
+                    aria-controls={'svc-details-' + item.id}
+                    onClick={() => setOpen(i === open ? -1 : i)}
+                  >
+                    <span className="svc-row-title">{item.title}</span>
+                    <span className="svc-row-plus" aria-hidden="true" />
+                  </button>
+                  {i === open && (
+                    <div className="svc-details" id={'svc-details-' + item.id}>
+                      <p>{item.text}</p>
+                      <ul className="chips">{item.items.map((x) => <li key={x.title}>{x.title}</li>)}</ul>
+                      <Link className="svc-more" to={item.path}>View the page <span aria-hidden="true">→</span></Link>
+                    </div>
+                  )}
+                </>
+              ) : (
+                // Desktop: the row is a link to the service page. Hover or keyboard focus makes it active.
+                <Link
+                  className="svc-row-link"
+                  to={item.path}
+                  onMouseEnter={() => setActive(i)}
+                  onFocus={() => setActive(i)}
+                >
+                  <span className="svc-row-title">{item.title}</span>
+                  <span className="svc-row-text">{item.text}</span>
+                  <span className="svc-row-arrow" aria-hidden="true">→</span>
+                </Link>
+              )}
+            </li>
+          ))}
+          </ul>
+        </div>
+      </div>
     </section>
   )
 }

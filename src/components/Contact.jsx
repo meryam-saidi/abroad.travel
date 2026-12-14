@@ -9,10 +9,11 @@ import { cloneElement, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CONTACT, whatsappLink } from '../data/contact'
-import { SERVICES } from '../data/services'
+import { CATEGORIES } from '../data/services'
 import OfficeLinks from './OfficeLinks'
 
-const DESTINATIONS = ['Canada', 'United Kingdom', 'Australia', 'United States', 'Schengen area', 'UAE', 'Other / not sure']
+// Their main countries first (Canada, USA, Dubai), then other common ones.
+const DESTINATIONS = ['Canada', 'United States', 'UAE (Dubai)', 'United Kingdom', 'Australia', 'Schengen area', 'Other / not sure']
 
 // Indian mobile numbers: 10 digits starting with 6, 7, 8 or 9, with an optional +91 / 91 / 0 before.
 // We remove spaces and dashes first, so "+91 98765-43210" passes.
@@ -122,13 +123,18 @@ export default function Contact() {
               </Field>
               <Field label="Mobile number" name="phone" error={errors.phone}>
                 {/* type="tel" opens the number keypad on phones */}
-                <input name="phone" type="tel" autoComplete="tel" placeholder="+91 90566 65477" value={form.phone} onChange={update} />
+                <input name="phone" type="tel" autoComplete="tel" placeholder="+91 98765 43210" value={form.phone} onChange={update} />
               </Field>
               <div className="field-row">
                 <Field label="I need help with" name="purpose" error={errors.purpose}>
                   <select name="purpose" value={form.purpose} onChange={update}>
                     <option value="">Choose a service</option>
-                    {SERVICES.map((s) => <option key={s.id}>{s.title}</option>)}
+                    {/* <optgroup> groups the options under a title in the dropdown: one group per category */}
+                    {CATEGORIES.map((c) => (
+                      <optgroup label={c.title} key={c.id}>
+                        {c.items.map((item) => <option key={item.title}>{item.title}</option>)}
+                      </optgroup>
+                    ))}
                   </select>
                 </Field>
                 <Field label="Destination (optional)" name="destination">

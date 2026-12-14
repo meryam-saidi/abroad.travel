@@ -8,8 +8,10 @@
 // shown where App puts <Outlet />.
 import App from './App'
 import Home from './pages/Home'
-import ServicePage from './pages/ServicePage'
+import CategoryPage from './pages/CategoryPage'
+import VisaTypePage from './pages/VisaTypePage'
 import NotFound from './pages/NotFound'
+import { CATEGORIES } from './data/services'
 
 export const routes = [
   {
@@ -17,7 +19,14 @@ export const routes = [
     element: <App />,
     children: [
       { index: true, element: <Home /> }, // index = the address of the parent itself, here "/"
-      { path: 'services/:slug', element: <ServicePage /> }, // :slug = a variable part, e.g. "study-visa"
+
+      // One page per category, built from the data: /visas, /immigration, /travel...
+      // path.slice(1) removes the leading "/" because child routes are written without it.
+      // key={c.id}: React treats each category page as a different component, so moving
+      // from /travel to /passport starts fresh instead of reusing the previous page.
+      ...CATEGORIES.map((c) => ({ path: c.path.slice(1), element: <CategoryPage id={c.id} key={c.id} /> })),
+
+      { path: 'visas/:slug', element: <VisaTypePage /> }, // :slug = a variable part, e.g. "study-visa"
       { path: '*', element: <NotFound /> }, // * = any other address
     ],
   },

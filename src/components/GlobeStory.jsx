@@ -16,9 +16,10 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { geoInterpolate } from 'd3-geo'
+import { geoInterpolate, geoDistance } from 'd3-geo'
 import { createGlobe } from '../globe/createGlobe'
-import { ORIGIN, SERVICES } from '../data/services'
+import { ORIGIN, CATEGORIES as SERVICES } from '../data/services'
+// (CATEGORIES is imported under the name SERVICES: in this file, one "service" = one category = one stop.)
 
 // GSAP plugins must be registered once before use.
 gsap.registerPlugin(ScrollTrigger, useGSAP)
@@ -194,14 +195,28 @@ export default function GlobeStory() {
             tl.addLabel(at) // everything for this service is positioned relative to this label
 
             // Where the camera looks for this step:
-            // - passport: zoom right on Haryana
-            // - air tickets: zoom out a bit so the 5 flights fit
+            // - passport (home): zoom right on the office
+            // - several flights (visas, travel): zoom out a bit so they all fit
             // - otherwise: the halfway point of the flight, so the whole route is in view
             let view, zoom
             if (s.home) {
               view = ORIGIN.coords; zoom = 1.9
             } else if (s.fan) {
-              view = [ORIGIN.coords[0] - 25, 32]; zoom = 0.95
+              // Several flights: we look for the point of the globe that is as close as possible
+              // to ALL the places (India + every destination), so they all fit in the view.
+              // We simply try every point of a 5° grid and keep the one whose farthest place is the nearest.
+              // ~2,600 tries of a few distances each: instant, and it only runs once when the page loads.
+              const places = [ORIGIN.coords, ...s.fan]
+              let best = null, bestDist = Infinity
+              for (let lat = -60; lat <= 80; lat += 5) {
+                for (let lon = -180; lon < 180; lon += 5) {
+                  const far = Math.max(...places.map((pl) => geoDistance([lon, lat], pl)))
+                  if (far < bestDist) { bestDist = far; best = [lon, lat] }
+                }
+              }
+              view = best
+              // The farther the farthest place, the more we zoom out (1.2 radians ≈ 70°).
+              zoom = bestDist > 1.2 ? 0.85 : 0.95
             } else {
               view = geoInterpolate(ORIGIN.coords, s.dest.coords)(0.5); zoom = 1.1
             }
@@ -282,7 +297,7 @@ export default function GlobeStory() {
           {SERVICES.map((s) => (
             <article className="stop" key={s.id}>
               <p className="where">
-                {s.home ? 'Right here in India' : s.fan ? 'Flights worldwide' : `${ORIGIN.name} → ${s.dest.name}`}
+                {s.where}
               </p>
               <h2>
                 <a className="stop-link" href={'#service-' + s.id} onClick={(e) => goToService(e, s.id)}>
