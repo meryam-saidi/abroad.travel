@@ -1,6 +1,6 @@
 // The dark top of every inner page: breadcrumb, title, sentence, buttons and the mini globe.
 // It keeps the night universe of the home page, then the page switches to light below it.
-import { Link } from 'react-router-dom'
+import Link from './TransitionLink' // our Link: same as React Router's, with the board transition
 import MiniGlobe from './MiniGlobe'
 import { whatsappLink } from '../data/contact'
 

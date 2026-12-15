@@ -43,10 +43,25 @@ body {
 /* ---------- Navigation ---------- */
 .nav {
   position: fixed; inset: 0 0 auto 0; z-index: 20; /* above the menu overlay, so the logo stays visible */
-  display: flex; align-items: center; justify-content: space-between;
   padding: 14px var(--edge);
-  background: linear-gradient(#07062ae0, #07062a00);
+  transition: padding .45s ease;
 }
+/* The bar's content. Open state: full width, transparent. */
+.nav-inner {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  max-width: 2000px; margin: 0 auto; padding: 0;
+  border: 1px solid transparent; border-radius: 999px;
+  /* We animate max-width (not width: the browser can't animate to "auto"), plus the colors */
+  transition: max-width .55s cubic-bezier(.2,.8,.2,1), padding .45s ease, background-color .35s, border-color .35s, box-shadow .35s;
+}
+/* Capsule state: narrow, dark, rounded, floating, in the same style as the ✈ Menu pill */
+.nav.is-capsule { padding-top: 12px; }
+.nav.is-capsule .nav-inner {
+  max-width: 520px; padding: 6px 6px 6px 8px;
+  background-color: #120e4de6; border-color: #5e51f677;
+  backdrop-filter: blur(10px); box-shadow: 0 12px 34px #00000080;
+}
+.nav.is-capsule .brand img { width: 34px; height: 34px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; }
 .brand img { border-radius: 50%; }
 .brand span { font: 15px var(--display); letter-spacing: .04em; }
@@ -667,5 +682,46 @@ a.item-row:hover .item-arrow { transform: translateX(6px); }
   .two-lists .docs { padding-left: 18px; }
 }
 
-/* Top bar on the inner pages: solid dark, so it stays readable over the light content */
-.nav.nav-solid { background: #07062af2; backdrop-filter: blur(8px); box-shadow: 0 1px 0 #ffffff14; }
+
+/* ---------- Mobile: the capsule leaves room for the WhatsApp button on its right ---------- */
+@media (max-width: 760px) {
+  .nav.is-capsule .nav-inner { width: fit-content; max-width: calc(100% - 56px); margin-left: 0; padding-right: 16px; }
+}
+
+/* ---------- Loader (first visit only) ---------- */
+.loader {
+  position: fixed; inset: 0; z-index: 50; display: grid; place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, #1b1470, var(--night) 65%);
+}
+.no-loader .loader { display: none; } /* already seen during this visit (set by the script in index.html) */
+.loader-inner { display: grid; justify-items: center; gap: 36px; }
+.loader-planet {
+  position: relative; width: 120px; height: 120px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #2b54b8, #0f1d86 70%); box-shadow: 0 0 60px #5e51f677;
+}
+/* The ring around the planet, like the logo. It turns on itself: rotateX flattens the circle into an ellipse,
+   and the animation turns it around the vertical axis so it seems to orbit. */
+.loader-ring {
+  position: absolute; inset: -26px; border-radius: 50%;
+  border: 3px solid var(--gold); border-left-color: var(--magenta); border-bottom-color: transparent;
+  transform: rotateX(72deg) rotateZ(0deg); animation: loader-orbit 1.6s linear infinite;
+}
+@keyframes loader-orbit { to { transform: rotateX(72deg) rotateZ(360deg); } }
+.loader-name .flap { --w: clamp(18px, 4.6vw, 30px); }
+
+/* ---------- Page transition (departures board) ---------- */
+.pt { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; visibility: hidden; opacity: 0; pointer-events: none; }
+.pt-bg { position: absolute; inset: 0; background: var(--night); }
+.pt-panel {
+  position: relative; display: grid; gap: 14px; justify-items: start;
+  padding: clamp(18px, 3vw, 32px); border-radius: 18px;
+  background: linear-gradient(#0d0b2e, #07061f); border: 1px solid #ffffff1a;
+  box-shadow: 0 40px 100px #000000a0, inset 0 1px 0 #ffffff12;
+}
+.pt-small, .pt-name { margin: 0; }
+.pt-small .flap { --w: clamp(12px, 1.4vw, 16px); color: var(--gold); }
+.pt-name .flap { --w: clamp(16px, 3.4vw, 36px); }
+
+@media (prefers-reduced-motion: reduce) {
+  .loader-ring { animation: none; }
+}

@@ -4,7 +4,7 @@
 // The route tells us which category to show with the `id` prop (see routes.jsx).
 // The texts come from data/services.js (the services list) and data/pages.js (everything else).
 import { useEffect, useRef } from 'react'
-import { Link } from 'react-router-dom'
+import Link from '../components/TransitionLink' // our Link: same as React Router's, with the board transition
 import { CATEGORIES } from '../data/services'
 import { CATEGORY_PAGES } from '../data/pages'
 import PageHero from '../components/PageHero'

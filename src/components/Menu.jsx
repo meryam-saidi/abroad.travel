@@ -14,7 +14,8 @@
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { useLocation } from 'react-router-dom'
+import { useTransitionNavigate } from './PageTransition'
 import { CONTACT, whatsappLink } from '../data/contact'
 import OfficeLinks from './OfficeLinks'
 
@@ -185,7 +186,18 @@ export default function Menu() {
   }, [open])
 
   const { pathname } = useLocation()
-  const navigate = useNavigate()
+
+  // ---- The floating capsule: on as soon as we've scrolled more than 80px, on every page.
+  // A plain scroll listener is enough here. { passive: true } tells the browser we never block
+  // the scroll in this function, so scrolling stays smooth.
+  const [capsule, setCapsule] = useState(false)
+  useEffect(() => {
+    const update = () => setCapsule(window.scrollY > 80)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+  const navigate = useTransitionNavigate() // changes page with the board transition
 
   const go = (e, target) => {
     e.preventDefault()
@@ -208,15 +220,17 @@ export default function Menu() {
 
   return (
     <div ref={root}>
-      {/* On the inner pages, the content is light: the top bar gets a solid dark background
-          so the white logo and text stay readable over it (see .nav-solid in styles.css). */}
-      <header className={'nav' + (pathname !== '/' ? ' nav-solid' : '')}>
-        <a className="brand" href="/" onClick={(e) => go(e, 'top')}>
-          <img src="/logo.png" alt="" width="40" height="40" />
-          <span>Abroad <em>Travel</em></span>
-        </a>
-        <div className="nav-actions">
-          <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
+      {/* The top bar. At the top of the page it's open and transparent; once we scroll,
+          it shrinks into a dark floating capsule (class is-capsule, see the effect above and styles.css). */}
+      <header className={'nav' + (capsule ? ' is-capsule' : '')}>
+        <div className="nav-inner">
+          <a className="brand" href="/" onClick={(e) => go(e, 'top')}>
+            <img src="/logo.png" alt="" width="40" height="40" />
+            <span>Abroad <em>Travel</em></span>
+          </a>
+          <div className="nav-actions">
+            <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
+          </div>
         </div>
       </header>
 

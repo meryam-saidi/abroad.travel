@@ -13,6 +13,8 @@ import { useGSAP } from '@gsap/react'
 import Menu from './components/Menu'
 import Footer from './components/Footer'
 import WhatsAppFloat from './components/WhatsAppFloat'
+import Loader from './components/Loader'
+import { TransitionProvider } from './components/PageTransition'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 
@@ -44,13 +46,15 @@ export default function App() {
   )
 
   return (
-    <>
+    // TransitionProvider wraps everything, so every link inside can use the board transition.
+    <TransitionProvider>
       <Menu />
       <main id="top" ref={main}>
         <Outlet />
       </main>
       <Footer />
       <WhatsAppFloat />
-    </>
+      <Loader />
+    </TransitionProvider>
   )
 }

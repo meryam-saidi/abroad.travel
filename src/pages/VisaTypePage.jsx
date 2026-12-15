@@ -1,7 +1,8 @@
 // Template 2: one page per visa type (/visas/study-visa, /visas/work-visa...).
 // Calm style without cards (validated mockup "Calm · Visa type page"): lines and lists instead of boxes.
 import { useEffect, useRef } from 'react'
-import { Link, useParams } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
+import Link from '../components/TransitionLink' // our Link: same as React Router's, with the board transition
 import { VISA_TYPES } from '../data/services'
 import { VISA_PAGES } from '../data/pages'
 import PageHero from '../components/PageHero'

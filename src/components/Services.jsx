@@ -15,7 +15,7 @@ import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { Link } from 'react-router-dom'
+import Link from './TransitionLink' // our Link: same as React Router's, with the board transition
 import { CATEGORIES as SERVICES } from '../data/services'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)

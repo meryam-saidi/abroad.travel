@@ -6,7 +6,7 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { Link } from 'react-router-dom'
+import Link from './TransitionLink' // our Link: same as React Router's, with the board transition
 import { CONTACT, whatsappLink } from '../data/contact'
 import OfficeLinks from './OfficeLinks'
 

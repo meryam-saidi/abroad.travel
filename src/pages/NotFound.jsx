@@ -1,5 +1,5 @@
 // Shown for any address that doesn't exist. Kept simple for now; we'll style it with the other pages.
-import { Link } from 'react-router-dom'
+import Link from '../components/TransitionLink' // our Link: same as React Router's, with the board transition
 
 export default function NotFound() {
   return (

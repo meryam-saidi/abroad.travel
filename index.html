@@ -22,6 +22,11 @@
     <meta name="twitter:card" content="summary_large_image" />
   </head>
   <body>
+    <!-- Runs before React: if the loader was already shown during this visit, we hide it at once
+         (class "no-loader" on <html>), so returning pages never flash it. -->
+    <script>
+      try { if (sessionStorage.getItem('at-loader-seen')) document.documentElement.classList.add('no-loader') } catch (e) {}
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
