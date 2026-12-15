@@ -12,6 +12,7 @@ import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
 import { CATEGORIES, VISA_TYPES } from '../data/services'
 import { flipFlaps, toFlapChars } from './flaps'
+import { LEGAL_PAGES } from '../data/legal'
 
 gsap.registerPlugin(useGSAP)
 
@@ -30,6 +31,8 @@ function labelFor(to) {
   if (category) return category.title
   const visa = VISA_TYPES.find((v) => path === `/visas/${v.slug}`)
   if (visa) return visa.title
+  const legal = Object.values(LEGAL_PAGES).find((p) => p.path === path)
+  if (legal) return legal.title.length > 18 ? 'Stay safe' : legal.title // the board shows 18 letters at most
   return 'Abroad Travel'
 }
 

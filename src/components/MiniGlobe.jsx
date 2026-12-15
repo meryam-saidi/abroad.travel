@@ -10,24 +10,11 @@
 import { useRef } from 'react'
 import gsap from 'gsap'
 import { useGSAP } from '@gsap/react'
-import { geoDistance } from 'd3-geo'
 import { createGlobe } from '../globe/createGlobe'
+import { centerOn } from '../globe/camera'
 import { ORIGIN } from '../data/services'
 
 gsap.registerPlugin(useGSAP)
-
-// The point of the globe closest to ALL the places, so they all fit in the view.
-// Same idea as the multi-flight stops of GlobeStory: we try every point of a 5° grid.
-function centerOn(places) {
-  let best = places[0], bestDist = Infinity
-  for (let lat = -60; lat <= 80; lat += 5) {
-    for (let lon = -180; lon < 180; lon += 5) {
-      const far = Math.max(...places.map((p) => geoDistance([lon, lat], p)))
-      if (far < bestDist) { bestDist = far; best = [lon, lat] }
-    }
-  }
-  return best
-}
 
 export default function MiniGlobe({ fan, dest, home = false }) {
   const canvas = useRef(null)
@@ -39,7 +26,8 @@ export default function MiniGlobe({ fan, dest, home = false }) {
       const globe = createGlobe(canvas.current, { origin: ORIGIN.coords, mobile: true })
       const { state } = globe
 
-      const [lon, lat] = centerOn([ORIGIN.coords, ...targets])
+      // Aim at the point closest to India + every destination (globe/camera.js).
+      const [lon, lat] = centerOn([ORIGIN.coords, ...targets]).center
       state.lon = lon
       state.lat = lat
       // 0.95: the globe's violet halo goes up to 1.35× its radius; at this zoom it still fits

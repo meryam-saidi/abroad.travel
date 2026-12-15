@@ -16,7 +16,8 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import { geoInterpolate, geoDistance } from 'd3-geo'
+import { geoInterpolate } from 'd3-geo'
+import { centerOn } from '../globe/camera'
 import { createGlobe } from '../globe/createGlobe'
 import { ORIGIN, CATEGORIES as SERVICES } from '../data/services'
 // (CATEGORIES is imported under the name SERVICES: in this file, one "service" = one category = one stop.)
@@ -202,21 +203,11 @@ export default function GlobeStory() {
             if (s.home) {
               view = ORIGIN.coords; zoom = 1.9
             } else if (s.fan) {
-              // Several flights: we look for the point of the globe that is as close as possible
-              // to ALL the places (India + every destination), so they all fit in the view.
-              // We simply try every point of a 5° grid and keep the one whose farthest place is the nearest.
-              // ~2,600 tries of a few distances each: instant, and it only runs once when the page loads.
-              const places = [ORIGIN.coords, ...s.fan]
-              let best = null, bestDist = Infinity
-              for (let lat = -60; lat <= 80; lat += 5) {
-                for (let lon = -180; lon < 180; lon += 5) {
-                  const far = Math.max(...places.map((pl) => geoDistance([lon, lat], pl)))
-                  if (far < bestDist) { bestDist = far; best = [lon, lat] }
-                }
-              }
-              view = best
+              // Several flights: we aim at the point closest to India + every destination (globe/camera.js).
+              const { center, far } = centerOn([ORIGIN.coords, ...s.fan])
+              view = center
               // The farther the farthest place, the more we zoom out (1.2 radians ≈ 70°).
-              zoom = bestDist > 1.2 ? 0.85 : 0.95
+              zoom = far > 1.2 ? 0.85 : 0.95
             } else {
               view = geoInterpolate(ORIGIN.coords, s.dest.coords)(0.5); zoom = 1.1
             }

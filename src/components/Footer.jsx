@@ -58,6 +58,7 @@ export default function Footer() {
             <li><a href={whatsappLink()} target="_blank" rel="noreferrer">WhatsApp</a></li>
             <li><a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a></li>
             <li><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a></li>
+            <li><a href={CONTACT.youtube} target="_blank" rel="noreferrer">YouTube ↗</a></li>
             <li><OfficeLinks className="footer-offices" /></li>
             <li>{CONTACT.hours}</li>
           </ul>
@@ -67,8 +68,7 @@ export default function Footer() {
           {/* An important line for a visa agency: it protects the client and sets honest expectations. */}
           <p>Abroad Travel is a private travel and visa assistance agency. We are not affiliated with any embassy or government. Visa decisions are made solely by the authorities of each country.</p>
           <p className="footer-small">
-            <a href="#privacy">Privacy policy</a> · <a href="#terms">Terms</a>
-            {/* Placeholder links: these pages still have to be written. */}
+            <Link to="/privacy">Privacy policy</Link> · <Link to="/terms">Terms</Link> · <Link to="/anti-fraud">Stay safe from fraud</Link>
           </p>
         </div>
       </div>

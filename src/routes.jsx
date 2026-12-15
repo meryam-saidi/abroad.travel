@@ -10,8 +10,10 @@ import App from './App'
 import Home from './pages/Home'
 import CategoryPage from './pages/CategoryPage'
 import VisaTypePage from './pages/VisaTypePage'
+import LegalPage from './pages/LegalPage'
 import NotFound from './pages/NotFound'
 import { CATEGORIES } from './data/services'
+import { LEGAL_PAGES } from './data/legal'
 
 export const routes = [
   {
@@ -27,6 +29,9 @@ export const routes = [
       ...CATEGORIES.map((c) => ({ path: c.path.slice(1), element: <CategoryPage id={c.id} key={c.id} /> })),
 
       { path: 'visas/:slug', element: <VisaTypePage /> }, // :slug = a variable part, e.g. "study-visa"
+
+      // The legal pages, built from data/legal.js the same way: /privacy, /terms, /anti-fraud
+      ...Object.entries(LEGAL_PAGES).map(([id, p]) => ({ path: p.path.slice(1), element: <LegalPage id={id} key={id} /> })),
       { path: '*', element: <NotFound /> }, // * = any other address
     ],
   },

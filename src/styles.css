@@ -110,7 +110,7 @@ body {
 
 /* The board itself: a dark panel with a subtle frame, like the real thing */
 .board {
-  width: min(100%, 920px); padding: clamp(16px, 2.5vw, 28px); border-radius: 18px;
+  width: min(100%, 1000px); padding: clamp(16px, 2.5vw, 28px); border-radius: 18px; /* 1000px: room for 14-flap destinations */
   background: linear-gradient(#0d0b2e, #07061f); border: 1px solid #ffffff1a;
   box-shadow: 0 40px 100px #000000a0, inset 0 1px 0 #ffffff12;
   transform-origin: bottom right; /* grows from the pill's corner (bottom center on mobile) */
@@ -134,7 +134,7 @@ body {
 /* One flap = one letter on a dark tile, split by a thin line in the middle (the hinge) */
 .flaps { display: inline-flex; gap: 3px; }
 .flap {
-  --w: clamp(17px, 2.1vw, 24px);
+  --w: clamp(15px, 1.8vw, 22px);
   position: relative; display: inline-grid; place-items: center;
   width: var(--w); height: calc(var(--w) * 1.4);
   border-radius: 4px; font: 600 calc(var(--w) * 0.72) var(--body);
@@ -150,24 +150,22 @@ body {
 .board-row:hover .c-dest .flap { color: var(--gold); }
 
 .menu-contact {
-  width: min(100%, 920px); display: flex; flex-wrap: wrap; gap: 12px 48px; color: var(--muted);
+  width: min(100%, 1000px); display: flex; flex-wrap: wrap; gap: 12px 48px; color: var(--muted);
 }
 .menu-contact p { margin: 0; }
 .menu-contact > * > span { display: block; font-size: 13px; color: var(--gold); } /* the small labels (Call, WhatsApp, Visit) */
 .menu-contact a { color: var(--ink); }
 
-/* Small screens: only the destination column, and a "BOARDING" tag on the current row */
+/* Small screens: only the destination column; the current row is in gold */
 @media (max-width: 760px) {
   .board-cols { display: none; }
   .board-row { grid-template-columns: auto; justify-content: start; position: relative; }
   .board-row .c-time, .board-row .c-gate, .board-row .c-status { display: none; }
-  .flap { --w: clamp(18px, 6.2vw, 24px); }
+  .flap { --w: clamp(14px, 4.9vw, 22px); } /* 14 flaps ("MONEY EXCHANGE") must fit across a phone */
   .menu-pill { right: auto; left: 50%; transform: translateX(-50%); }
   .board { transform-origin: bottom center; }
-  .board-row.is-boarding::after {
-    content: 'Boarding'; position: absolute; right: 10px; top: -4px;
-    font-size: 11px; color: #1a0b3a; background: var(--gold); padding: 1px 8px; border-radius: 999px;
-  }
+  /* No room for a tag on a phone: the current row's destination is written in gold instead */
+  .board-row.is-boarding .c-dest .flap { color: var(--gold); }
 }
 
 /* ---------- Scène épinglée ---------- */
@@ -487,7 +485,7 @@ body {
 .footer .footer-offices { margin-top: 8px; }
 
 /* ---------- Footer ---------- */
-.footer { padding-top: 72px; border-top: 1px solid #ffffff14; background: linear-gradient(#07062a00, #0b0840); overflow: hidden; }
+.footer { padding-top: 72px; border-top: 0px solid #ffffff14; background: linear-gradient(#07062a00, #0b0840); overflow: hidden; }
 .footer-cols { max-width: 1240px; margin: 0 auto; display: grid; grid-template-columns: auto auto minmax(0, 1fr); gap: 100px; }
 .footer-title { margin: 0 0 12px; font-size: 13px; color: var(--gold); }
 .footer ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; color: var(--muted); }
@@ -725,3 +723,19 @@ a.item-row:hover .item-arrow { transform: translateX(6px); }
 @media (prefers-reduced-motion: reduce) {
   .loader-ring { animation: none; }
 }
+
+/* Menu: the social links sit next to each other after the "Follow" label */
+.menu-contact .follow a + a { margin-left: 18px; }
+
+/* ---------- Legal pages ---------- */
+.legal-hero { padding: 120px max(6vw, 20px) 48px; background: radial-gradient(ellipse at 70% 0%, #1b1470, var(--night) 65%); }
+.legal-hero h1 { max-width: 760px; margin: 0 auto 8px; font: 400 clamp(28px, 4vw, 42px)/1.15 var(--display); }
+.legal-hero p { max-width: 760px; margin: 0 auto; color: var(--muted); font-size: 15px; }
+.legal { max-width: 760px; margin: 0 auto; }
+.legal-draft { display: inline-block; margin: 0 0 24px; padding: 6px 12px; border-radius: 999px; font-size: 14px; background: #a8287f14; color: var(--accent); }
+.legal-intro { font-size: 19px; margin: 0 0 8px; }
+.legal h2 { margin: 36px 0 10px; font: 400 21px/1.25 var(--display); }
+.legal p, .legal li { color: #3b3858; max-width: 70ch; }
+.legal ul { padding-left: 20px; margin: 10px 0; }
+.legal li { margin: 6px 0; }
+.legal li::marker { color: var(--gold); }

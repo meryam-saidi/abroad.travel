@@ -8,7 +8,9 @@ import { useRef } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { useGSAP } from '@gsap/react'
-import teamPhoto from '../assets/sanju.jpeg'
+// WebP version of the photo: 840px wide (enough for the size it's shown at, even on sharp screens) and ~3× lighter
+// than the original JPEG, which we keep in assets/ as the source in case we need to export it again.
+import teamPhoto from '../assets/sanju.webp'
 
 gsap.registerPlugin(ScrollTrigger, useGSAP)
 

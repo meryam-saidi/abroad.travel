@@ -9,6 +9,7 @@ export const CONTACT = {
   email: 'abroadtravelandvisa29@gmail.com',
   // We keep only the clean profile address: the "?dmpr=..." part of the shared link is just Instagram's sharing tracker.
   instagram: 'https://www.instagram.com/abroadtravelandvisa/',
+  youtube: 'https://www.youtube.com/@abroadtravelandvisadvisor',
   hours: 'Mon – Sat, 10:00 – 19:00', // placeholder
 }
 

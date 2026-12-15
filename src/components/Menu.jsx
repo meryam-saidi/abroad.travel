@@ -9,7 +9,7 @@
 //
 // Two animations work together:
 //   1. a paused timeline for the overlay and the board (play to open, reverse to close, like before);
-//   2. the letter flips, played fresh every time we open (they don't need to play backward).
+//   2. the letter flips (flaps.js), played fresh every time we open (they don't need to play backward).
 
 import { useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
@@ -18,24 +18,30 @@ import { useLocation } from 'react-router-dom'
 import { useTransitionNavigate } from './PageTransition'
 import { CONTACT, whatsappLink } from '../data/contact'
 import OfficeLinks from './OfficeLinks'
+import { flipFlaps } from './flaps'
 
-// One "flight" per link. `target` is the id of the section we scroll to.
+// One "flight" per link. Two kinds:
+// - path:    a page of the site (we change page, with the board transition)
+// - section: a section id. "about" only exists on the home page; "contact" exists on every page
+//            (each inner page has its own form), so CONTACT goes to the form of the page we're on.
+// Destinations, How it works and FAQ are not here anymore: they're on the home page (by scrolling),
+// every inner page has its own steps and FAQ, and the footer still links them.
 const FLIGHTS = [
-  { label: 'HOME', target: 'top' },
-  { label: 'SERVICES', target: 'services' },
-  { label: 'DESTINATIONS', target: 'destinations' },
-  { label: 'HOW IT WORKS', target: 'process' },
-  { label: 'ABOUT US', target: 'about' },
-  { label: 'FAQ', target: 'faq' },
-  { label: 'CONTACT', target: 'contact' },
+  { id: 'home', label: 'HOME', path: '/' },
+  { id: 'visas', label: 'VISAS', path: '/visas' },
+  { id: 'immigration', label: 'IMMIGRATION', path: '/immigration' },
+  { id: 'travel', label: 'TRAVEL', path: '/travel' },
+  { id: 'forex', label: 'MONEY EXCHANGE', path: '/money-exchange' },
+  { id: 'passport', label: 'PASSPORT', path: '/passport' },
+  { id: 'about', label: 'ABOUT US', section: 'about' },
+  { id: 'contact', label: 'CONTACT', section: 'contact' },
 ]
 
 // Every column has a fixed number of flaps, like a real board.
 // Shorter texts are padded with spaces (padEnd), so all rows line up.
-const WIDTH = { time: 5, dest: 12, gate: 2, status: 10 }
+// dest is 14 wide so "MONEY EXCHANGE" fits.
+const WIDTH = { time: 5, dest: 14, gate: 2, status: 10 }
 
-// The characters a flap can show while it spins.
-const CHARSET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
 
 // The board's clock shows the time in India, where the agency is (not the visitor's own time).
 const indiaTime = (date) =>
@@ -43,11 +49,11 @@ const indiaTime = (date) =>
 
 // Builds the board rows when we open the menu.
 // Departure times start at the next 5-minute mark and go up by 15 minutes, so the board looks alive.
-// The section in view gets "BOARDING", Contact gets "FINAL CALL" (a little nudge), the rest "ON TIME".
+// The current page (or home section) gets "BOARDING", Contact gets "FINAL CALL" (a little nudge), the rest "ON TIME".
 function buildRows(current) {
   const first = Math.ceil(Date.now() / 300000) * 300000 // next multiple of 5 min, in ms
   return FLIGHTS.map((f, i) => {
-    const status = f.target === current ? 'BOARDING' : f.target === 'contact' ? 'FINAL CALL' : 'ON TIME'
+    const status = f.id === current ? 'BOARDING' : f.id === 'contact' ? 'FINAL CALL' : 'ON TIME'
     return {
       ...f,
       status,
@@ -61,12 +67,20 @@ function buildRows(current) {
   })
 }
 
-// Which section are we looking at? The last one whose top is above 40% of the screen.
-function currentSection() {
-  let current = 'top'
+// Which flight is "BOARDING", i.e. where are we?
+// - On an inner page: the flight of that page. A visa type page (/visas/study-visa) belongs to VISAS,
+//   so we check if the address STARTS with the flight's path.
+// - On the home page: the section in view among Home / About us / Contact
+//   (the last one whose top is above 40% of the screen).
+function currentFlight(pathname) {
+  if (pathname !== '/') {
+    const page = FLIGHTS.find((f) => f.path && f.path !== '/' && pathname.startsWith(f.path))
+    return page ? page.id : null
+  }
+  let current = 'home'
   for (const f of FLIGHTS) {
-    const el = document.getElementById(f.target)
-    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = f.target
+    const el = f.section && document.getElementById(f.section)
+    if (el && el.getBoundingClientRect().top <= window.innerHeight * 0.4) current = f.id
   }
   return current
 }
@@ -85,6 +99,7 @@ function Flaps({ text, size }) {
 
 export default function Menu() {
   const [open, setOpen] = useState(false)
+  const { pathname } = useLocation() // the current page's address, e.g. "/visas"
   const [rows, setRows] = useState(() => buildRows('top'))
   const [clock, setClock] = useState(() => indiaTime(Date.now()))
   const root = useRef(null)
@@ -116,33 +131,17 @@ export default function Menu() {
   // Rows start one after another, and inside a row the flaps go left to right.
   // contextSafe: these tweens are created after mount (on open), so we let useGSAP track them.
   const flipAll = contextSafe(() => {
-    const boardRows = root.current.querySelectorAll('.board-row')
-    boardRows.forEach((row, r) => {
-      row.querySelectorAll('.flap').forEach((flap, c) => {
-        const final = flap.dataset.char
-        const spins = 4 + Math.floor(Math.random() * 6) // 4 to 9 random letters before stopping
-        // We don't animate a property here: we just need a clock that "ticks" `spins` times.
-        // An empty tween with repeat does that, and onRepeat runs on every tick.
-        gsap.to({}, {
-          duration: 0.055,
-          repeat: spins,
-          delay: r * 0.07 + c * 0.012,
-          onRepeat: () => {
-            flap.textContent = final === ' ' ? ' ' : CHARSET[Math.floor(Math.random() * CHARSET.length)]
-            gsap.fromTo(flap, { rotationX: -80 }, { rotationX: 0, duration: 0.05, ease: 'none' })
-          },
-          onComplete: () => {
-            flap.textContent = final // always end on the real letter
-            gsap.fromTo(flap, { rotationX: -80 }, { rotationX: 0, duration: 0.08, ease: 'power1.out' })
-          },
-        })
-      })
+    // The flap effect itself lives in flaps.js (shared with the loader and the page transition).
+    // Here we only decide the rhythm: rows start one after another (0.07 s apart),
+    // and the menu's flaps spin a bit longer (4 to 9 letters) than the transition's.
+    root.current.querySelectorAll('.board-row').forEach((row, r) => {
+      flipFlaps(row.querySelectorAll('.flap'), { delay: r * 0.07, stagger: 0.012, spins: [4, 9], tick: 0.055 })
     })
   })
 
   // ---- Open / close
   const openMenu = () => {
-    setRows(buildRows(currentSection())) // fresh times + "BOARDING" on the current section
+    setRows(buildRows(currentFlight(pathname))) // fresh times + "BOARDING" on where we are
     setClock(indiaTime(Date.now()))
     setOpen(true)
   }
@@ -185,8 +184,6 @@ export default function Menu() {
     return () => window.removeEventListener('keydown', onKey)
   }, [open])
 
-  const { pathname } = useLocation()
-
   // ---- The floating capsule: on as soon as we've scrolled more than 80px, on every page.
   // A plain scroll listener is enough here. { passive: true } tells the browser we never block
   // the scroll in this function, so scrolling stays smooth.
@@ -199,23 +196,27 @@ export default function Menu() {
   }, [])
   const navigate = useTransitionNavigate() // changes page with the board transition
 
-  const go = (e, target) => {
+  // Where a link takes us. { path } = a page, { section } = a section id.
+  const go = (e, { path, section }) => {
     e.preventDefault()
-    // On another page (a service page, the 404...), the sections aren't there:
-    // we go to the home page with the section in the address ("/#contact"),
-    // and App.jsx scrolls to it once the home page is shown.
-    if (pathname !== '/') {
-      setOpen(false)
-      navigate(target === 'top' ? '/' : '/#' + target)
+
+    // 1. A section that exists on THIS page (Contact on any page, About on the home page): we scroll to it.
+    // 2. A link to the page we're already on (e.g. HOME while on the home page): we scroll to the top.
+    const sameSpot = section ? document.getElementById(section) && section : path === pathname && 'top'
+    if (sameSpot) {
+      if (open) {
+        pendingTarget.current = sameSpot // the scroll happens once the board is closed (see the effect above)
+        setOpen(false)
+      } else {
+        document.getElementById(sameSpot)?.scrollIntoView({ behavior: 'smooth' })
+      }
       return
     }
-    pendingTarget.current = target
-    if (open) setOpen(false)
-    else {
-      // Links in the top bar work even when the board is closed.
-      pendingTarget.current = null
-      document.getElementById(target)?.scrollIntoView({ behavior: 'smooth' })
-    }
+
+    // 3. Otherwise: another page. A section that isn't here (About from an inner page) is on the home page,
+    // so we go to "/#about" and App.jsx scrolls to it. The change goes through the board transition.
+    setOpen(false)
+    navigate(section ? '/#' + section : path)
   }
 
   return (
@@ -224,12 +225,12 @@ export default function Menu() {
           it shrinks into a dark floating capsule (class is-capsule, see the effect above and styles.css). */}
       <header className={'nav' + (capsule ? ' is-capsule' : '')}>
         <div className="nav-inner">
-          <a className="brand" href="/" onClick={(e) => go(e, 'top')}>
+          <a className="brand" href="/" onClick={(e) => go(e, { path: '/' })}>
             <img src="/logo.png" alt="" width="40" height="40" />
             <span>Abroad <em>Travel</em></span>
           </a>
           <div className="nav-actions">
-            <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, 'contact')}>Contact us</a>
+            <a className="btn btn-sm nav-cta" href="#contact" onClick={(e) => go(e, { section: 'contact' })}>Contact us</a>
           </div>
         </div>
       </header>
@@ -267,15 +268,15 @@ export default function Menu() {
 
           <ul className="board-rows">
             {rows.map((r) => (
-              <li key={r.target}>
+              <li key={r.id}>
                 {/* The whole row is one link. aria-label gives screen readers the plain name,
                     since the flaps are just decoration for them. */}
                 <a
                   className={'board-row' + (r.status === 'BOARDING' ? ' is-boarding' : '') + (r.status === 'FINAL CALL' ? ' is-final' : '')}
-                  href={'/#' + r.target}
+                  href={r.path || '/#' + r.section}
                   aria-label={r.label.toLowerCase() + (r.status === 'BOARDING' ? ' (current section)' : '')}
                   aria-current={r.status === 'BOARDING' ? 'location' : undefined}
-                  onClick={(e) => go(e, r.target)}
+                  onClick={(e) => go(e, r)}
                 >
                   <span className="c-time"><Flaps text={r.cells.time} size={WIDTH.time} /></span>
                   <span className="c-dest"><Flaps text={r.cells.dest} size={WIDTH.dest} /></span>
@@ -292,7 +293,8 @@ export default function Menu() {
           <p><span>WhatsApp</span><a href={whatsappLink()} target="_blank" rel="noreferrer">Chat with an advisor</a></p>
           <p><span>Email</span><a href={'mailto:' + CONTACT.email}>{CONTACT.email}</a></p>
           <div><span>Visit</span><OfficeLinks /></div>
-          <p><span>Follow</span><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a></p>
+          {/* Social links side by side, under one "Follow" label */}
+          <p className="follow"><span>Follow</span><a href={CONTACT.instagram} target="_blank" rel="noreferrer">Instagram ↗</a><a href={CONTACT.youtube} target="_blank" rel="noreferrer">YouTube ↗</a></p>
         </div>
       </div>
     </div>

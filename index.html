@@ -20,6 +20,34 @@
     <meta property="og:image" content="https://YOUR-DOMAIN.vercel.app/og.jpg" />
     <meta property="og:url" content="https://YOUR-DOMAIN.vercel.app/" />
     <meta name="twitter:card" content="summary_large_image" />
+
+    <!-- "Structured data" for Google (schema.org): tells search engines, in a format they read directly,
+         that this is a travel agency, where it is and how to reach it. It helps the agency show up
+         in local results and on Google Maps. To keep in sync with src/data/contact.js.
+         Opening hours and the website address ("url") will be added once we have the real ones. -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "TravelAgency",
+      "name": "Abroad Travel & Visa Advisor",
+      "description": "Visa, immigration, tour packages, air tickets, money exchange and passport services in India.",
+      "telephone": "+91 90566 65477",
+      "email": "abroadtravelandvisa29@gmail.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "Gate No. 2, First Floor, Uklana Rd, near Anaj Mandi",
+        "addressLocality": "Bhuna",
+        "addressRegion": "Haryana",
+        "postalCode": "125111",
+        "addressCountry": "IN"
+      },
+      "hasMap": "https://maps.app.goo.gl/nwKPF8HQHgAD42yd8",
+      "sameAs": [
+        "https://www.instagram.com/abroadtravelandvisa/",
+        "https://www.youtube.com/@abroadtravelandvisadvisor"
+      ]
+    }
+    </script>
   </head>
   <body>
     <!-- Runs before React: if the loader was already shown during this visit, we hide it at once

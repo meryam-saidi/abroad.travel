@@ -1,5 +1,5 @@
 // The split-flap effect (like the departures board), as a reusable function.
-// Used by the loader and the page transition. (The menu board has its own copy of the same idea, in Menu.jsx.)
+// Used by the menu board, the loader and the page transition.
 //
 // Each .flap element shows a few random letters, then stops on its real letter (stored in data-char).
 // Each change comes with a tiny flip around the horizontal axis (rotationX), which makes it feel mechanical.
