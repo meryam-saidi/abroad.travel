@@ -1,38 +1,77 @@
-// One page per category: /visas, /immigration, /travel, /money-exchange, /passport.
-// For now it's a simple placeholder listing the category's services; the real template
-// (hero with the mini globe, sections, FAQ, form...) comes in phase B.
+// Template 1: one page per category (/visas, /immigration, /travel, /money-exchange, /passport).
+// Calm style: dark hero with the mini globe, then light content (validated mockup "Calm · Category page").
 //
 // The route tells us which category to show with the `id` prop (see routes.jsx).
+// The texts come from data/services.js (the services list) and data/pages.js (everything else).
+import { useEffect, useRef } from 'react'
 import { Link } from 'react-router-dom'
 import { CATEGORIES } from '../data/services'
+import { CATEGORY_PAGES } from '../data/pages'
+import PageHero from '../components/PageHero'
+import WhyUs from '../components/WhyUs'
+import Process from '../components/Process'
+import Faq from '../components/Faq'
+import Contact from '../components/Contact'
+import { useReveal } from '../components/useReveal'
 import NotFound from './NotFound'
 
 export default function CategoryPage({ id }) {
+  const root = useRef(null)
   const category = CATEGORIES.find((c) => c.id === id)
-  if (!category) return <NotFound />
+  const page = CATEGORY_PAGES[id]
+  useReveal(root, [id])
+
+  // The browser tab title (Google's title comes later, with the pre-rendering step).
+  useEffect(() => {
+    if (page) document.title = `${page.heroTitle} | Abroad Travel`
+  }, [page])
+
+  if (!category || !page) return <NotFound />
 
   return (
-    <section className="page-placeholder band">
-      <p className="kicker">Our services</p>
-      <h1>{category.title}</h1>
-      <p>{category.text}</p>
+    <div ref={root}>
+      <PageHero
+        crumbs={[{ label: 'Home', to: '/' }, { label: category.title }]}
+        title={page.heroTitle}
+        lead={page.lead}
+        whatsappText={`Hello Abroad Travel, I have a question about ${category.title.toLowerCase()}.`}
+        globe={{ fan: category.fan, dest: category.dest?.coords, home: category.home }}
+      />
 
-      <ul className="page-items">
-        {category.items.map((item) => (
-          <li key={item.title}>
-            {/* Visa types have their own page (they have a slug); the other services don't, for now. */}
-            {item.slug ? (
-              <Link to={`${category.path}/${item.slug}`}>{item.title} <span aria-hidden="true">→</span></Link>
-            ) : (
-              <strong>{item.title}</strong>
-            )}
-            <span>{item.text}</span>
-          </li>
-        ))}
-      </ul>
+      {/* Everything below the hero is light: the .page-light class switches the colors (see styles.css). */}
+      <div className="page-light">
+        <section className="band">
+          <div className="section-head reveal">
+            <p className="kicker">{category.title}</p>
+            <h2>{page.listTitle}</h2>
+          </div>
+          <ul className="item-rows">
+            {category.items.map((item) => (
+              <li className="reveal" key={item.title}>
+                {/* Visa types have their own page (they have a slug): the whole row is a link.
+                    The other services are plain rows for now. */}
+                {item.slug ? (
+                  <Link className="item-row" to={`${category.path}/${item.slug}`}>
+                    <span className="item-title">{item.title}</span>
+                    <span className="item-text">{item.text}</span>
+                    <span className="item-arrow" aria-hidden="true">→</span>
+                  </Link>
+                ) : (
+                  <div className="item-row">
+                    <span className="item-title">{item.title}</span>
+                    <span className="item-text">{item.text}</span>
+                  </div>
+                )}
+              </li>
+            ))}
+          </ul>
+        </section>
 
-      <p className="example-note">Temporary page: the full category page comes next.</p>
-      <Link className="btn" to="/#contact">Free consultation</Link>
-    </section>
+        <WhyUs />
+        <Process steps={page.steps} title={`${category.title}: how it works`} />
+        <Faq items={page.faq} title={`${category.title} questions`} />
+        <Contact title="Tell us about your plans" />
+      </div>
+    </div>
   )
 }

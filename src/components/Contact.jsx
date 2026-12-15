@@ -21,9 +21,12 @@ const PHONE_RE = /^(?:\+?91|0)?[6-9]\d{9}$/
 
 const EMPTY = { name: '', phone: '', destination: '', purpose: '', message: '' }
 
-export default function Contact() {
+// defaultPurpose: on a service page, the "I need help with" field starts with that service selected.
+// title: the section title (each page can phrase it its own way).
+export default function Contact({ defaultPurpose = '', title = 'Tell us about your plans' }) {
+  const start = { ...EMPTY, purpose: defaultPurpose } // the form's starting values on this page
   const root = useRef(null)
-  const [form, setForm] = useState(EMPTY)
+  const [form, setForm] = useState(start)
   const [errors, setErrors] = useState({})
   const [sentLink, setSentLink] = useState(null) // after submit: the WhatsApp link, to show a fallback button
 
@@ -92,7 +95,7 @@ export default function Contact() {
       <div className="contact-grid">
         <div className="contact-info">
           <p className="kicker">Free consultation</p>
-          <h2>Tell us about your plans</h2>
+          <h2>{title}</h2>
           <p>Fill in the form and your message opens in WhatsApp, ready to send. We usually reply within working hours.</p>
           <dl>
             {/* tel: and mailto: links open the phone app / the email app when tapped */}
@@ -111,7 +114,7 @@ export default function Contact() {
               <h3>Almost done!</h3>
               <p>WhatsApp should have opened with your message. Just press send.</p>
               <a className="btn" href={sentLink} target="_blank" rel="noreferrer">Open WhatsApp</a>
-              <button type="button" className="link-btn" onClick={() => { setSentLink(null); setForm(EMPTY) }}>
+              <button type="button" className="link-btn" onClick={() => { setSentLink(null); setForm(start) }}>
                 Send another request
               </button>
             </div>

@@ -38,7 +38,9 @@ const FAQ = [
   },
 ]
 
-export default function Faq() {
+// Props let other pages reuse the accordion with their own questions.
+// Without props (on the home page), it shows the default FAQ above.
+export default function Faq({ items = FAQ, kicker = 'FAQ', title = 'Questions we hear every day', id = 'faq' }) {
   const root = useRef(null)
   const [openIndex, setOpenIndex] = useState(-1) // -1 = all closed
 
@@ -63,14 +65,14 @@ export default function Faq() {
   })
 
   return (
-    <section className="faq band" id="faq" ref={root}>
+    <section className="faq band" id={id} ref={root}>
       <div className="section-head">
-        <p className="kicker">FAQ</p>
-        <h2>Questions we hear every day</h2>
+        <p className="kicker">{kicker}</p>
+        <h2>{title}</h2>
       </div>
 
       <div className="faq-list">
-        {FAQ.map((item, i) => {
+        {items.map((item, i) => {
           const open = openIndex === i
           return (
             <div className={'faq-item' + (open ? ' is-open' : '')} key={item.q}>

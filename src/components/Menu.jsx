@@ -208,7 +208,9 @@ export default function Menu() {
 
   return (
     <div ref={root}>
-      <header className="nav">
+      {/* On the inner pages, the content is light: the top bar gets a solid dark background
+          so the white logo and text stay readable over it (see .nav-solid in styles.css). */}
+      <header className={'nav' + (pathname !== '/' ? ' nav-solid' : '')}>
         <a className="brand" href="/" onClick={(e) => go(e, 'top')}>
           <img src="/logo.png" alt="" width="40" height="40" />
           <span>Abroad <em>Travel</em></span>

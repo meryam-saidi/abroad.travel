@@ -21,7 +21,9 @@ const STEPS = [
   { title: 'Decision', text: 'The embassy decides. We follow up with you until you have an answer, and plan the trip if you are ready.' },
 ]
 
-export default function Process() {
+// Props let other pages reuse this section with their own steps and titles.
+// Without props (on the home page), it shows the default STEPS and titles above.
+export default function Process({ steps = STEPS, kicker = 'How it works', title = 'Five steps, one advisor with you all along', id = 'process' }) {
   const root = useRef(null)
 
   useGSAP(
@@ -63,10 +65,10 @@ export default function Process() {
   )
 
   return (
-    <section className="process band" id="process" ref={root}>
+    <section className="process band" id={id} ref={root}>
       <div className="section-head">
-        <p className="kicker">How it works</p>
-        <h2>Five steps, one advisor with you all along</h2>
+        <p className="kicker">{kicker}</p>
+        <h2>{title}</h2>
       </div>
 
       <div className="steps-wrap">
@@ -88,7 +90,7 @@ export default function Process() {
         </svg>
 
         <ol className="steps">
-          {STEPS.map((s, i) => (
+          {steps.map((s, i) => (
             <li className="step" key={s.title}>
               <span className="step-dot" aria-hidden="true">{i + 1}</span>
               <div className="step-body">
